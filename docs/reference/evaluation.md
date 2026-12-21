@@ -1,3 +1,3 @@
 # evaluation
 
-::: tissue_simulator.evaluation
+::: tissue_generator.evaluation

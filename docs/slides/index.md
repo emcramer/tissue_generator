@@ -1,6 +1,6 @@
 # Tour
 
-A code-driven, end-to-end tour of `tissue_simulator` — every section shows the
+A code-driven, end-to-end tour of `tissue_generator` — every section shows the
 Python that produced it alongside the rendered matplotlib output, so you can
 see the package's surface area at a glance. Useful for talks, papers, and
 onboarding new users.
@@ -31,4 +31,4 @@ python docs/slides/build_tour.py
 open docs/slides/tour.html
 ```
 
-[Source notebook (tour.py)](https://github.com/emcramer/tissue_simulator/blob/main/docs/slides/tour.py)
+[Source notebook (tour.py)](https://github.com/emcramer/tissue_generator/blob/main/docs/slides/tour.py)

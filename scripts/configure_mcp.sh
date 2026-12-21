@@ -1,8 +1,8 @@
 #!/bin/bash
-# Automatic MCP configuration script for Tissue Simulator
+# Automatic MCP configuration script for Tissue Generator
 
 echo "================================================"
-echo "Tissue Simulator MCP Configuration"
+echo "Tissue Generator MCP Configuration"
 echo "================================================"
 echo ""
 
@@ -27,15 +27,15 @@ fi
 PYTHON_VERSION=$($PYTHON_PATH --version 2>&1)
 echo "   Version: $PYTHON_VERSION"
 
-# Check if tissue_simulator is installed
+# Check if tissue_generator is installed
 echo ""
-echo "2. Checking tissue_simulator package..."
-if $PYTHON_PATH -c "import tissue_simulator" 2>/dev/null; then
+echo "2. Checking tissue_generator package..."
+if $PYTHON_PATH -c "import tissue_generator" 2>/dev/null; then
     echo "   ✓ Package installed"
 else
     echo "   ✗ Package not installed"
     echo "   Installing now..."
-    cd /Users/cramere/tissue_simulator
+    cd /Users/cramere/tissue_generator
     $PYTHON_PATH -m pip install -e . --quiet
     if [ $? -eq 0 ]; then
         echo "   ✓ Package installed successfully"
@@ -65,7 +65,7 @@ fi
 # Test the server
 echo ""
 echo "4. Testing MCP server..."
-timeout 2 $PYTHON_PATH /Users/cramere/tissue_simulator/run_mcp_server.py 2>&1 | head -1 &
+timeout 2 $PYTHON_PATH /Users/cramere/tissue_generator/run_mcp_server.py 2>&1 | head -1 &
 wait $!
 if [ $? -eq 124 ]; then
     echo "   ✓ Server starts correctly"
@@ -93,10 +93,10 @@ fi
 cat > "$CONFIG_FILE" << EOF
 {
   "mcpServers": {
-    "tissue-simulator": {
+    "tissue-generator": {
       "command": "$PYTHON_PATH",
       "args": [
-        "/Users/cramere/tissue_simulator/run_mcp_server.py"
+        "/Users/cramere/tissue_generator/run_mcp_server.py"
       ],
       "env": {}
     }
@@ -109,7 +109,7 @@ echo ""
 echo "Configuration details:"
 echo "   File: $CONFIG_FILE"
 echo "   Python: $PYTHON_PATH"
-echo "   Script: /Users/cramere/tissue_simulator/run_mcp_server.py"
+echo "   Script: /Users/cramere/tissue_generator/run_mcp_server.py"
 
 # Validate JSON
 echo ""
@@ -128,12 +128,12 @@ echo "================================================"
 echo ""
 echo "Next steps:"
 echo "1. Restart Claude Desktop completely"
-echo "2. The 'tissue-simulator' tools should now be available"
+echo "2. The 'tissue-generator' tools should now be available"
 echo ""
 echo "To verify:"
 echo "   cat '$CONFIG_FILE'"
 echo ""
 echo "To test manually:"
-echo "   $PYTHON_PATH /Users/cramere/tissue_simulator/run_mcp_server.py"
+echo "   $PYTHON_PATH /Users/cramere/tissue_generator/run_mcp_server.py"
 echo "   (Press Ctrl+C to stop)"
 echo ""

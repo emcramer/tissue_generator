@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     ReplicateGenerator,
     SpatialNetworkAnalyzer,

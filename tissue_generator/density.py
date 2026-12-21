@@ -4,7 +4,7 @@ Density-aware layouts for tissue replicates.
 A :class:`DensityModel` summarizes where a source tissue region is dense or
 sparse and which cell types dominate where. It is fitted once from the
 region's cells and then samples one :class:`Layout` per replicate, which
-:class:`~tissue_simulator.packing.InhomogeneousPacker` fills with cells.
+:class:`~tissue_generator.packing.InhomogeneousPacker` fills with cells.
 
 Fitting has four steps:
 
@@ -52,6 +52,7 @@ from . import _organization
 from . import _units
 from . import _grains
 from . import _voids
+from . import _shell
 
 _QUANTILE_LEVELS = np.linspace(0.0, 1.0, 201)
 _N_RADIUS_BINS = 5
@@ -608,6 +609,15 @@ class RadiusMarks:
         return float(np.median(np.concatenate(self.radii_by_bin)))
 
 
+def _fit_shell(points, radii, width, height, kappa) -> Dict:
+    """First-shell spacing of the source (plain lists, so it survives JSON)."""
+    prof = _shell.pair_profile(points, radii, width, height, s_max=3.5)
+    return {"edges": prof["edges"].tolist(), "pairs_per_cell": prof["pairs_per_cell"].tolist(),
+            "g": prof["g"].tolist(), "edge": _shell.shell_edge(prof),
+            "summary": _shell.first_shell_summary(points, radii, width, height, factor=1.5),
+            "s_floor": float(kappa), "width": float(width), "height": float(height)}
+
+
 @dataclass
 class Layout:
     """Target density and composition maps for one replicate.
@@ -643,6 +653,8 @@ class Layout:
             ``outer_radii``, ``inner_radii``, ``kinds``, ``n_requested``,
             ``n_placed``, ``shortfall``, ``anchored``); empty when the model
             has no units. ``"units_unsatisfied"`` is in ``flags`` on shortfall.
+        shell: Fit-time first-shell spacing of the source (see
+            :attr:`DensityModel.shell`); empty when unavailable.
     """
     width: float
     height: float
@@ -663,6 +675,7 @@ class Layout:
     quota_scale: Optional[float] = None
     voids: Dict = field(default_factory=dict)
     units: Dict = field(default_factory=dict)
+    shell: Dict = field(default_factory=dict)
 
     def pixel(self, x: float, y: float) -> Tuple[int, int]:
         ny, nx = self.intensity.shape
@@ -857,12 +870,17 @@ class DensityModel:
             candidate sat at its bound, per-type bandwidth evidence, type
             counts, size-model fallbacks).
         organization: Selected spatial trend model (see
-            :mod:`tissue_simulator._organization`); ``{"model": "none"}`` when
+            :mod:`tissue_generator._organization`); ``{"model": "none"}`` when
             none was fitted or accepted.
         voids: Void (lumen/hole) summary from :func:`_voids.infer_voids` or
             :func:`_voids.summarize_components` (``n_holes``,
             ``equivalent_diameters``, ``min_center_separation``, ``tau``, ...);
             empty when voids are off. Layouts place ``n_holes`` discs.
+        shell: First-shell spacing of the source (deterministic, both
+            strategies): ``edges``, ``pairs_per_cell``, ``g`` (lists; see
+            :func:`_shell.pair_profile`), ``edge`` (:func:`_shell.shell_edge`
+            or None), ``summary`` (:func:`_shell.first_shell_summary`) and
+            ``s_floor`` (the hard-core ``kappa``).
     """
     width: float
     height: float
@@ -900,6 +918,7 @@ class DensityModel:
     organization: Dict = field(default_factory=lambda: {"model": "none"})
     voids: Dict = field(default_factory=dict)
     units: Dict = field(default_factory=dict)
+    shell: Dict = field(default_factory=dict)
 
     # -- construction -------------------------------------------------------
 
@@ -1128,6 +1147,7 @@ class DensityModel:
                 size_log_sigma=size_sigma, organization=org,
             )
             model.voids = void_info
+            model.shell = _fit_shell(points, radii, width, height, kappa)
             model.estimation = {
                 "strategy": strategy,
                 "detrend_weight_cap": _DETREND_WEIGHT_CAP,
@@ -1217,7 +1237,7 @@ class DensityModel:
 
     @classmethod
     def from_tissue(cls, tissue, **kwargs) -> 'DensityModel':
-        """Fit to a :class:`~tissue_simulator.tissue.TissueSection` (x, y only)."""
+        """Fit to a :class:`~tissue_generator.tissue.TissueSection` (x, y only)."""
         if not tissue.cells:
             raise ValueError("Tissue has no cells.")
         centers = np.array([c.center for c in tissue.cells], dtype=float)
@@ -1401,7 +1421,8 @@ class DensityModel:
                     lay = gen._uniform_layout(self.width, self.height, self.n_cells)
                     bins = max(self.width, self.height)
                 cells = InhomogeneousPacker((self.height, self.width, 0.0), lay, seed=rng,
-                                            bin_size=bins).pack()
+                                            bin_size=bins,
+                                            radius_assignment="per_candidate").pack()
                 if len(cells) < 10:
                     return None
                 centers = np.array([c.center[:2] for c in cells])
@@ -1443,7 +1464,8 @@ class DensityModel:
         for _ in range(n_null):
             # One bin: plain random sequential addition, like the uniform scaffold.
             cells = InhomogeneousPacker((self.height, self.width, 0.0), null_layout,
-                                        seed=rng, bin_size=max(self.width, self.height)).pack()
+                                        seed=rng, bin_size=max(self.width, self.height),
+                                        radius_assignment="per_candidate").pack()
             if not cells:
                 continue
             centers = np.array([c.center for c in cells])
@@ -1599,7 +1621,8 @@ class DensityModel:
                       n_target=int(n_target),
                       target_overlap_fraction=self.target_overlap_fraction,
                       mode=mode, flags=self.flags, bandwidth=self.bandwidth,
-                      strategy=self.strategy, quota_scale=self._quota_scale())
+                      strategy=self.strategy, quota_scale=self._quota_scale(),
+                      shell=getattr(self, "shell", {}))   # absent on older pickles
 
     def _has_voids(self) -> bool:
         return bool(self.voids) and int(self.voids.get("n_holes", 0)) > 0
@@ -1811,9 +1834,16 @@ class DensityModel:
         }
         if not info["accepted"]:
             out.flags = tuple(out.flags) + ("organization_unsatisfied",)
+            out.organization.update(failed=info["failed"], best_coverage=info["best_coverage"])
+            if info["failed"] == "coverage":
+                why = (f"the {out.width:g} x {out.height:g} µm window spans only "
+                       f"{info['best_coverage']:.0%} of the source's trend range (a window at "
+                       "least as large as the source region is needed)")
+            else:
+                why = "the expected type proportions stayed outside tolerance"
             warnings.warn(
                 f"No direction/center in {info['proposals_tried']} proposals met the window coverage "
-                "and composition criteria; using the best-coverage proposal.", stacklevel=3)
+                f"and composition criteria: {why}; using the best-coverage proposal.", stacklevel=3)
         return out
 
     # -- serialization ------------------------------------------------------
@@ -1822,7 +1852,7 @@ class DensityModel:
         """JSON-serializable representation (see :meth:`from_dict`)."""
         out = {"format_version": 2}
         for f in fields(self):
-            value = getattr(self, f.name)
+            value = getattr(self, f.name, {} if f.name == "shell" else None)  # old pickles lack shell
             if isinstance(value, np.ndarray):
                 value = {"__ndarray__": value.tolist(), "dtype": str(value.dtype)}
             elif isinstance(value, RadiusMarks):

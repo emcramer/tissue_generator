@@ -1,3 +1,3 @@
 # convergence
 
-::: tissue_simulator.convergence
+::: tissue_generator.convergence

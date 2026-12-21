@@ -10,9 +10,9 @@ import unittest
 
 import numpy as np
 
-from tissue_simulator import Cell, TissueSection
-from tissue_simulator.slicing import SliceCell
-from tissue_simulator.physicell_export import (
+from tissue_generator import Cell, TissueSection
+from tissue_generator.slicing import SliceCell
+from tissue_generator.physicell_export import (
     PhysiCellExporter,
     export_to_physicell,
 )

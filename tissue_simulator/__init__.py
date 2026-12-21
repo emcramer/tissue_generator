@@ -1,113 +1,59 @@
+"""Deprecated alias for :mod:`tissue_generator`.
+
+The package was renamed from ``tissue_simulator`` to ``tissue_generator``.
+``import tissue_simulator`` and ``import tissue_simulator.<module>`` still work
+and return the very same module objects as the new names, so isinstance
+checks and pickles written under the old name keep working. New code should
+import ``tissue_generator``.
 """
-Tissue Simulator Package
-========================
 
-A package for creating 3D simulated biological tissue sections using
-random sphere packing algorithms, with network-based cell type assignment.
-"""
+import importlib
+import importlib.abc
+import importlib.util
+import sys
+import warnings
 
-from .tissue import TissueSection, Cell, load_tissue_from_csv
-from .packing import SpherePacker, InhomogeneousPacker, PackingReport
-from .density import DensityModel, Layout, RadiusMarks, pooled_patch_prior
-from .slicing import TissueSlicer, SliceCell, create_standard_slices
-from .spatial_analysis import (
-    SpatialNetworkAnalyzer,
-    NetworkStatistics,
-    CellTypeStatistics,
-    InteractionStatistics,
-    analyze_tissue_network,
-    analyze_slice_network
-)
-from .replicate_generator import (
-    ReplicateGenerator,
-    TargetStatistics,
-    ReplicateStatistics,
-    load_target_statistics_from_csv as load_replicate_stats_csv,
-    load_target_statistics_from_tissue,
-    load_target_statistics_from_coordinates,
-    fit_density_model_from_coordinates,
-)
-from .graph_coloring import (
-    GraphColorizer,
-    color_graph_to_targets,
-    calculate_graph_statistics,
-    compare_graph_statistics,
-    load_target_statistics_from_csv as load_graph_stats_csv,
-    export_colored_graph_statistics,
-    visualize_colored_graph,
-    visualize_graph_comparison
-)
-from .evaluation import (
-    cosine_similarity,
-    cosine_distance,
-    js_divergence,
-    evaluate_graph_coloring,
-    print_evaluation_report
-)
-from .tissue_workflow import (
-    TissueNetworkWorkflow,
-    quick_workflow
-)
-from .physicell_export import (
-    PhysiCellExporter,
-    export_to_physicell,
-    overlap_report,
-)
-from .physicell_reader import (
-    PhysiCellReader,
-    read_physicell_output,
-    stats_to_target_statistics,
-)
-from .convergence import (
-    adf_test,
-    mann_kendall_test,
-    rolling_cv,
-    find_convergence_time,
-    MultiMetricConvergence,
-)
-from .power_analysis import (
-    cohens_d,
-    coefficient_of_variation,
-    required_replicates,
-    power_curve,
-    compare_initialization_variance,
-    summarize_power_analysis,
+_OLD = "tissue_simulator"
+_NEW = "tissue_generator"
+
+warnings.warn(
+    "tissue_simulator has been renamed tissue_generator; "
+    "import tissue_generator instead. The old name will be removed in a future release.",
+    DeprecationWarning,
+    stacklevel=2,
 )
 
-__version__ = "0.1.18"
-__all__ = [
-    # Core tissue simulation
-    "TissueSection", "Cell", "SpherePacker", "load_tissue_from_csv",
-    # Density-aware scaffolds
-    "DensityModel", "Layout", "RadiusMarks", "pooled_patch_prior",
-    "InhomogeneousPacker", "PackingReport", "fit_density_model_from_coordinates",
-    # Slicing
-    "TissueSlicer", "SliceCell", "create_standard_slices",
-    # Spatial analysis
-    "SpatialNetworkAnalyzer", "NetworkStatistics", "CellTypeStatistics",
-    "InteractionStatistics", "analyze_tissue_network", "analyze_slice_network",
-    # Replicate generation
-    "ReplicateGenerator", "TargetStatistics", "ReplicateStatistics",
-    "load_replicate_stats_csv", "load_target_statistics_from_tissue",
-    "load_target_statistics_from_coordinates",
-    # Graph coloring and cell type assignment
-    "GraphColorizer", "color_graph_to_targets",
-    "calculate_graph_statistics", "compare_graph_statistics",
-    "load_graph_stats_csv", "export_colored_graph_statistics",
-    "visualize_colored_graph", "visualize_graph_comparison",
-    # Evaluation
-    "cosine_similarity", "cosine_distance", "js_divergence",
-    "evaluate_graph_coloring", "print_evaluation_report",
-    # Workflow
-    "TissueNetworkWorkflow", "quick_workflow",
-    # PhysiCell ABM bridge (v0.1.1)
-    "PhysiCellExporter", "export_to_physicell", "overlap_report",
-    "PhysiCellReader", "read_physicell_output", "stats_to_target_statistics",
-    # Convergence diagnostics (v0.1.1)
-    "adf_test", "mann_kendall_test", "rolling_cv",
-    "find_convergence_time", "MultiMetricConvergence",
-    # Power analysis (v0.1.1)
-    "cohens_d", "coefficient_of_variation", "required_replicates",
-    "power_curve", "compare_initialization_variance",
-    "summarize_power_analysis",
-]
+
+class _AliasLoader(importlib.abc.Loader):
+    """Return the already-imported module under the new name."""
+
+    def __init__(self, target):
+        self._target = target
+        self._spec = None
+
+    def create_module(self, spec):
+        module = importlib.import_module(self._target)
+        self._spec = module.__spec__
+        return module
+
+    def exec_module(self, module):
+        # The import system replaced __spec__ with the alias spec; restore it
+        # so the module keeps describing itself by its real name.
+        module.__spec__ = self._spec
+
+
+class _AliasFinder(importlib.abc.MetaPathFinder):
+    """Map ``tissue_simulator.X`` to ``tissue_generator.X``."""
+
+    def find_spec(self, fullname, path=None, target=None):
+        if not fullname.startswith(_OLD + "."):
+            return None
+        return importlib.util.spec_from_loader(fullname, _AliasLoader(_NEW + fullname[len(_OLD):]))
+
+
+if not any(isinstance(f, _AliasFinder) for f in sys.meta_path):
+    sys.meta_path.insert(0, _AliasFinder())
+
+# The import system returns whatever sys.modules holds for this name once
+# this file finishes, so ``import tissue_simulator`` yields tissue_generator.
+sys.modules[_OLD] = importlib.import_module(_NEW)

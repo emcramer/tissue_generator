@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tissue_simulator"
+name = "tissue_generator"
 version = "0.1.18"
 description = "3D simulated biological tissue section generator with network-based spatial analysis and ABM-initialization workflows"
 readme = "README.md"
@@ -67,18 +67,20 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/emcramer/tissue_simulator"
-Documentation = "https://emcramer.github.io/tissue_simulator/"
-Source = "https://github.com/emcramer/tissue_simulator"
-Issues = "https://github.com/emcramer/tissue_simulator/issues"
-Changelog = "https://github.com/emcramer/tissue_simulator/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/emcramer/tissue_generator"
+Documentation = "https://emcramer.github.io/tissue_generator/"
+Source = "https://github.com/emcramer/tissue_generator"
+Issues = "https://github.com/emcramer/tissue_generator/issues"
+Changelog = "https://github.com/emcramer/tissue_generator/blob/main/CHANGELOG.md"
 DOI = "https://doi.org/10.5281/zenodo.17465675"
 
 [project.scripts]
-tissue-simulator = "tissue_simulator.gui:main"
+tissue-generator = "tissue_generator.gui:main"
+# Deprecated alias for the pre-rename command name.
+tissue-simulator = "tissue_generator.gui:main"
 
 [tool.setuptools.packages.find]
-include = ["tissue_simulator*"]
+include = ["tissue_generator*", "tissue_simulator"]
 exclude = ["tests*", "examples*", "docs*", "research_design*", "scripts*"]
 
 [tool.pytest.ini_options]

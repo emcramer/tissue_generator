@@ -8,7 +8,7 @@ instructions in `.github/instructions/mermaid.instructions.md`.
 ## Versioning
 
 The version string lives in five files: `CHANGELOG.md` (source of truth),
-`pyproject.toml`, `tissue_simulator/__init__.py`, `CITATION.cff`, and the
+`pyproject.toml`, `tissue_generator/__init__.py`, `CITATION.cff`, and the
 BibTeX block in `README.md`.
 
 Never hand-edit a version string — they drift. Use `scripts/release.py`:

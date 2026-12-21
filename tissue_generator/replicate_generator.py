@@ -20,11 +20,11 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from .tissue import TissueSection, Cell, load_tissue_from_csv
-from .packing import SpherePacker, separation_diagnostics
+from .packing import FIRST_SHELL_WARN_RATIO, SpherePacker, separation_diagnostics
 from .density import DensityModel, _intensity_grids, _pixel_indices
 from ._persistence import superlevel_h0, persistence_distance
 from .spatial_analysis import (SpatialNetworkAnalyzer, InteractionStatistics,
-                               MECHANICAL_INTERACTION_FACTOR)
+                               MECHANICAL_INTERACTION_FACTOR, resolve_interaction_factor)
 from .graph_coloring import GraphColorizer, color_graph_to_targets
 from .power_analysis import compare_initialization_variance
 
@@ -43,6 +43,11 @@ except ImportError:
 MAX_COMPOSITION_SCALES = 3        # at most this many composition bin sizes
 LEGACY_COMPOSITION_WEIGHT = 4.0   # legacy scale: multiplied by mean_degree**2 (unchanged)
 ADAPTIVE_COMPOSITION_WEIGHT = 1.0  # calibrated scale: composition term == edge term for a shuffled labeling
+# Adaptive annealing budget: swaps per graph node (floor = the nominal 20,000).
+# The fixed cooling rate 0.995 reaches the final temperature after ~1,400
+# swaps whatever ``max_iterations`` says; the adaptive strategy instead derives
+# the rate from the budget so that every step is used.
+ADAPTIVE_ANNEAL_STEPS_PER_NODE = 10
 MIN_SCALE_RATIO = 1.5             # successive auto scales differ by at least this factor
 MIN_AUTO_SCALE_UM = 10.0          # smallest auto composition bin side
 HOLE_MIN_EXPECTED = 2.0           # a bin is a "hole" if its layout-expected count exceeds this and it holds no cell
@@ -361,7 +366,7 @@ class ReplicateGenerator:
                  size_weight: Optional[float] = None,
                  diagnostics: Optional[bool] = None,
                  max_proposals: int = 20,
-                 interaction_factor: float = MECHANICAL_INTERACTION_FACTOR):
+                 interaction_factor: Union[float, str] = MECHANICAL_INTERACTION_FACTOR):
         """
         Initialize replicate generator.
 
@@ -375,6 +380,10 @@ class ReplicateGenerator:
                 d <= factor * (r_i + r_j); default 1.5, PhysiCell's mechanics
                 interaction distance). Must equal the rule the target
                 statistics were measured with; a mismatch only warns.
+                ``"auto"`` takes the number learned on the source from
+                ``target_stats.network_rule`` (never refit on a replicate);
+                without one it warns and uses 1.5. ``self.interaction_factor``
+                is always the resulting float.
             seed: Random seed for reproducibility
             method: Replicate strategy. ``"radius_tuning"`` (default, unchanged
                 behavior) iteratively repacks and nudges per-type radii to match
@@ -401,7 +410,7 @@ class ReplicateGenerator:
                 ``method="graph_coloring"``.
             de_params: Optional overrides for ``differential_evolution`` (e.g.
                 ``maxiter``, ``popsize``, ``tol``).
-            density_model: Optional :class:`~tissue_simulator.density.DensityModel`
+            density_model: Optional :class:`~tissue_generator.density.DensityModel`
                 fitted to the source region. When given (``method`` must be
                 ``"graph_coloring"``), every replicate is packed on a
                 density-aware layout sampled from it, and the annealer also
@@ -421,7 +430,7 @@ class ReplicateGenerator:
                 values trade pair-fraction accuracy for composition accuracy).
             composition_bin: Side in µm of the composition bins.
             packing_params: Extra keyword arguments for
-                :class:`~tissue_simulator.packing.InhomogeneousPacker`.
+                :class:`~tissue_generator.packing.InhomogeneousPacker`.
         """
         if not NETWORKX_AVAILABLE:
             raise ImportError("NetworkX required for replicate generation")
@@ -454,14 +463,36 @@ class ReplicateGenerator:
         self.base_cell_radii = base_cell_radii
         self.network_mode = network_mode
         self.network_radius = network_radius
+        target_rule = getattr(target_stats, "network_rule", None)
+        source = "fixed"
+        if isinstance(interaction_factor, str) and interaction_factor == "auto":
+            # Never refit on a replicate: reuse the number learned on the source.
+            learned = (target_rule or {}).get("interaction_factor")
+            if network_mode != "mechanical":
+                interaction_factor = MECHANICAL_INTERACTION_FACTOR
+            elif (target_rule or {}).get("mode") == "mechanical" and learned:
+                interaction_factor = float(learned)
+                source = target_rule.get("interaction_factor_source") or "auto"
+            else:
+                warnings.warn(
+                    "interaction_factor='auto' needs target statistics measured with a "
+                    "mechanical rule (none recorded); using the default "
+                    f"{MECHANICAL_INTERACTION_FACTOR}.", stacklevel=2)
+                interaction_factor = MECHANICAL_INTERACTION_FACTOR
+                source = "auto_fallback"
+        elif network_mode == "mechanical":
+            interaction_factor, source = resolve_interaction_factor(
+                interaction_factor, None, None, None, None)
         self.interaction_factor = interaction_factor
         self.network_rule = {
             "mode": network_mode,
             "radius": network_radius if network_mode == "radius" else None,
             "interaction_factor": interaction_factor if network_mode == "mechanical" else None,
+            "interaction_factor_source": source if network_mode == "mechanical" else None,
         }
-        target_rule = getattr(target_stats, "network_rule", None)
-        if target_rule is not None and dict(target_rule) != self.network_rule:
+        compare = ("mode", "radius", "interaction_factor")
+        if target_rule is not None and any(
+                dict(target_rule).get(k) != self.network_rule[k] for k in compare):
             warnings.warn(
                 f"target_stats were measured with network rule {dict(target_rule)} but the "
                 f"generator uses {self.network_rule}; statistics are not comparable.",
@@ -506,6 +537,7 @@ class ReplicateGenerator:
             'cooling_rate': 0.995,
             'max_iterations': 20000,
         }
+        self._coloring_overrides = frozenset(coloring_params or {})
         if coloring_params:
             self.coloring_params.update(coloring_params)
 
@@ -551,13 +583,13 @@ class ReplicateGenerator:
                          layout: str = "resample",
                          density_kwargs: Optional[Dict] = None,
                          *, strategy: str = "legacy",
-                         interaction_factor: float = MECHANICAL_INTERACTION_FACTOR,
+                         interaction_factor: Union[float, str] = MECHANICAL_INTERACTION_FACTOR,
                          **kwargs) -> 'ReplicateGenerator':
         """Replicate generator fitted to a coordinate CSV (the recommended path).
 
         Reads the source region with
-        :func:`~tissue_simulator.tissue.load_tissue_from_csv`, extracts its
-        target statistics, fits a :class:`~tissue_simulator.density.DensityModel`
+        :func:`~tissue_generator.tissue.load_tissue_from_csv`, extracts its
+        target statistics, fits a :class:`~tissue_generator.density.DensityModel`
         to it, and returns a ``method="graph_coloring"`` generator that packs
         every replicate on a density-aware layout.
 
@@ -569,7 +601,10 @@ class ReplicateGenerator:
                 previous default behaviour.
             network_radius: Graph radius in µm for ``"radius"`` mode only
                 (ignored otherwise).
-            interaction_factor: Multiplier for ``"mechanical"`` mode (default 1.5).
+            interaction_factor: Multiplier for ``"mechanical"`` mode (default
+                1.5), or ``"auto"`` to learn it once from the source region
+                (first minimum of its size-normalised pair correlation; 1.5 with
+                a warning if there is none). Replicates reuse that number.
             tissue_dimensions: (height, width, thickness) of the replicates;
                 defaults to the source region's.
             layout: ``"resample"`` (default) or ``"copy"``.
@@ -583,6 +618,8 @@ class ReplicateGenerator:
         target_stats = load_target_statistics_from_tissue(
             tissue, network_mode=network_mode, network_radius=network_radius,
             interaction_factor=interaction_factor)
+        # With "auto" the generator reads the number learned just now from
+        # target_stats.network_rule, so replicates reuse it (never a refit).
         if target_stats.target_density is not None and not 0 < target_stats.target_density < 1:
             # A thin slab around a 2D section has no meaningful 3D packing
             # fraction, and density-aware replicates do not use it.
@@ -942,7 +979,7 @@ class ReplicateGenerator:
 
         With ``bin_sizes=None`` (legacy) one bin size ``composition_bin`` is
         used and the result is the ``target_statistics['spatial_composition']``
-        dict for :class:`~tissue_simulator.graph_coloring.GraphColorizer`.
+        dict for :class:`~tissue_generator.graph_coloring.GraphColorizer`.
         With a list of bin sizes it returns the
         ``'spatial_composition_scales'`` list (one ``{node_bin, expected,
         weight}`` per scale, weight ``composition_weight * mean_degree**2``);
@@ -1112,6 +1149,28 @@ class ReplicateGenerator:
                 total += abs(observed.get(color, 0) - expected.get(color, 0.0))
         return 0.5 * total / max(len(coloring), 1)
 
+    def _anneal_schedule(self, n_nodes: int) -> Dict:
+        """SA schedule for one replicate graph.
+
+        Legacy, or an explicit ``cooling_rate``: ``coloring_params`` as given.
+        Adaptive: the budget is ``max_iterations`` if supplied, else
+        ``max(20000, ADAPTIVE_ANNEAL_STEPS_PER_NODE * n_nodes)``, and the
+        cooling rate is set so the final temperature is reached on the last
+        step.
+        """
+        params = dict(self.coloring_params)
+        overrides = getattr(self, "_coloring_overrides", frozenset())
+        if self.strategy != "adaptive" or "cooling_rate" in overrides:
+            return params
+        steps = int(params['max_iterations'])
+        if "max_iterations" not in overrides:
+            steps = max(steps, ADAPTIVE_ANNEAL_STEPS_PER_NODE * int(n_nodes))
+        ratio = params['final_temp'] / params['initial_temp']
+        if steps > 0 and 0.0 < ratio < 1.0:
+            params['max_iterations'] = steps
+            params['cooling_rate'] = float(ratio ** (1.0 / steps))
+        return params
+
     def _generate_single_replicate_density(self, replicate_id: int,
                                            allow_boundary: bool = True) -> Tuple[TissueSection, ReplicateStatistics]:
         """Graph-coloring replicate on a density-aware scaffold.
@@ -1162,6 +1221,7 @@ class ReplicateGenerator:
         if size_target is not None:
             targets['size_compatibility'] = size_target
 
+        coloring_params = self._anneal_schedule(graph.number_of_nodes())
         best_coloring, best_cost = None, float('inf')
         for restart in anneal_ss.spawn(self.n_restarts):
             coloring, cost = color_graph_to_targets(
@@ -1172,7 +1232,7 @@ class ReplicateGenerator:
                 initial_coloring=initial,
                 return_cost=True,
                 verbose=False,
-                **self.coloring_params,
+                **coloring_params,
             )
             if cost < best_cost:
                 best_coloring, best_cost = coloring, cost
@@ -1193,6 +1253,17 @@ class ReplicateGenerator:
         requested = self._round_proportions_to_counts(proportions, int(report.n_target))
         achieved = {t: int(n) for t, n in tissue_stats.get('cell_types', {}).items()}
         achieved = {t: achieved.get(t, 0) for t in requested}
+        first_shell = report.first_shell
+        if (first_shell and first_shell.get("same_window")
+                and getattr(layout, "strategy", "legacy") == "adaptive"
+                and first_shell["ratios"]["mean_degree"] < FIRST_SHELL_WARN_RATIO):
+            # Legacy layouts sit near 0.8 on real tissue, so only adaptive ones warn.
+            warnings.warn(
+                f"Replicate {replicate_id}: first-shell mean degree is "
+                f"{first_shell['ratios']['mean_degree']:.2f} of the source's "
+                f"(below {FIRST_SHELL_WARN_RATIO}); the packed cells are sparser at "
+                "contact range than the source. Check that refine_shell is not disabled "
+                "and the radii deck is source-matched.", stacklevel=2)
         fidelity = None
         if self.diagnostics:
             cells = tissue.cells
@@ -1204,6 +1275,8 @@ class ReplicateGenerator:
                 intensities=[layout.intensity_at(float(c.center[0]), float(c.center[1])) for c in cells],
                 source_radii=self._source_radii, source_size_nll=self._source_size_nll,
                 finest_bin=min(scale_sizes) if scale_sizes else None)
+            fidelity["first_shell"] = first_shell
+            fidelity["anneal_budget"] = int(coloring_params['max_iterations'])
         if composition_info is not None:
             fidelity = dict(fidelity or {})
             fidelity.update(composition_info)
@@ -1686,7 +1759,7 @@ def load_target_statistics_from_csv(filepath: str) -> TargetStatistics:
 def load_target_statistics_from_tissue(tissue: TissueSection,
                                       network_mode: str = "contact",
                                       network_radius: Optional[float] = None,
-                                      interaction_factor: float = MECHANICAL_INTERACTION_FACTOR
+                                      interaction_factor: Union[float, str] = MECHANICAL_INTERACTION_FACTOR
                                       ) -> TargetStatistics:
     """
     Extract target statistics from an existing tissue.
@@ -1695,8 +1768,9 @@ def load_target_statistics_from_tissue(tissue: TissueSection,
         tissue: TissueSection to analyze
         network_mode: "contact", "radius" or "mechanical"
         network_radius: Distance threshold for "radius" mode
-        interaction_factor: Multiplier for "mechanical" mode (default 1.5);
-            the rule is stored on ``TargetStatistics.network_rule``
+        interaction_factor: Multiplier for "mechanical" mode (default 1.5), or
+            ``"auto"`` to learn it from the tissue's pair correlation; the
+            number and its source are stored on ``TargetStatistics.network_rule``
     
     Returns:
         TargetStatistics object
@@ -1733,7 +1807,7 @@ def load_target_statistics_from_tissue(tissue: TissueSection,
 def load_target_statistics_from_coordinates(filepath: str,
                                             network_mode: str = "contact",
                                             network_radius: Optional[float] = None,
-                                            interaction_factor: float = MECHANICAL_INTERACTION_FACTOR
+                                            interaction_factor: Union[float, str] = MECHANICAL_INTERACTION_FACTOR
                                             ) -> TargetStatistics:
     """
     Load FULL target statistics from a coordinate CSV file.
@@ -1768,7 +1842,9 @@ def load_target_statistics_from_coordinates(filepath: str,
             to ``load_target_statistics_from_tissue``.
         network_radius: Distance threshold used when ``network_mode`` is
             "radius"; ignored otherwise.
-        interaction_factor: Multiplier for "mechanical" mode (default 1.5).
+        interaction_factor: Multiplier for "mechanical" mode (default 1.5) or
+            ``"auto"`` (learned from the coordinates; see
+            ``load_target_statistics_from_tissue``).
 
     Returns:
         TargetStatistics object with interactions, cell type proportions,
@@ -1783,7 +1859,7 @@ def load_target_statistics_from_coordinates(filepath: str,
 
 
 def fit_density_model_from_coordinates(filepath: str, **kwargs) -> DensityModel:
-    """Fit a :class:`~tissue_simulator.density.DensityModel` to a coordinate CSV.
+    """Fit a :class:`~tissue_generator.density.DensityModel` to a coordinate CSV.
 
     The companion of :func:`load_target_statistics_from_coordinates`;
     equivalent to ``DensityModel.from_tissue(load_tissue_from_csv(filepath), **kwargs)``.

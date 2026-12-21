@@ -32,8 +32,8 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from tissue_simulator import DensityModel, ReplicateGenerator, SpherePacker, TissueSection
-from tissue_simulator.replicate_generator import load_target_statistics_from_tissue
+from tissue_generator import DensityModel, ReplicateGenerator, SpherePacker, TissueSection
+from tissue_generator.replicate_generator import load_target_statistics_from_tissue
 
 SIZE = 400.0
 THICKNESS = 1.0

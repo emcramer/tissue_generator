@@ -1,3 +1,3 @@
 """
-Tests for tissue simulator package.
+Tests for tissue generator package.
 """

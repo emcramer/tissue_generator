@@ -2,7 +2,7 @@
 Advanced example: Generate tissue with multiple cell types.
 """
 
-from tissue_simulator import TissueSection
+from tissue_generator import TissueSection
 
 # Create a tissue section with multiple cell types
 tissue = TissueSection(

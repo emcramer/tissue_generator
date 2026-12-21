@@ -1,8 +1,8 @@
-# Tissue Simulator
+# Tissue Generator
 
 **Generate 3D simulated biological tissue sections, slice them, analyze cell-cell spatial networks, and feed the results into agent-based models — all from one Python package.**
 
-`tissue_simulator` packs the loop from synthetic histology to ABM initialization
+`tissue_generator` packs the loop from synthetic histology to ABM initialization
 into a small set of composable building blocks, with an MCP server so an LLM
 can drive the whole pipeline conversationally.
 
@@ -44,7 +44,7 @@ Verify with `python verify_installation.py`.
 ## Five-minute tour
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     TissueSlicer,
     SpatialNetworkAnalyzer,
@@ -95,9 +95,9 @@ the [Quickstart](quickstart.md).
 
 ## Community & contributions
 
-`tissue_simulator` is developed in the open on
-[GitHub](https://github.com/emcramer/tissue_simulator). Bug reports, feature
+`tissue_generator` is developed in the open on
+[GitHub](https://github.com/emcramer/tissue_generator). Bug reports, feature
 requests, and pull requests are welcome on the
-[issue tracker](https://github.com/emcramer/tissue_simulator/issues); design
+[issue tracker](https://github.com/emcramer/tissue_generator/issues); design
 notes, deeper background, and discussion live in the
-[project wiki](https://github.com/emcramer/tissue_simulator/wiki).
+[project wiki](https://github.com/emcramer/tissue_generator/wiki).

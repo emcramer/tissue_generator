@@ -11,7 +11,7 @@ This example demonstrates the full pipeline:
 """
 
 import numpy as np
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection, 
     SpherePacker,
     TissueNetworkWorkflow
@@ -199,7 +199,7 @@ def quick_example():
     pd.DataFrame(stats_df).to_csv("target_statistics.csv", index=False)
     
     # Run quick workflow
-    from tissue_simulator import quick_workflow
+    from tissue_generator import quick_workflow
     
     workflow = quick_workflow(
         tissue=tissue,

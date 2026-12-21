@@ -1,5 +1,5 @@
 """
-Model Context Protocol (MCP) server for Tissue Simulator.
+Model Context Protocol (MCP) server for Tissue Generator.
 
 This module exposes tissue simulation functionality as MCP tools that can be
 called by Large Language Models (LLMs) through the MCP protocol.
@@ -35,9 +35,22 @@ from ..physicell_export import PhysiCellExporter
 from ..density import DensityModel
 
 
-class TissueSimulatorMCPServer:
+def _learned_factor(target_stats, interaction_factor):
+    """Replace "auto" by the number learned on the source (when it recorded one)."""
+    rule = getattr(target_stats, "network_rule", None) or {}
+    if isinstance(interaction_factor, str) and rule.get("interaction_factor"):
+        return float(rule["interaction_factor"])
+    return interaction_factor
+
+
+def _parse_interaction_factor(value):
+    """Keep the string "auto" (and let the library validate other strings); else float."""
+    return value if isinstance(value, str) else float(value)
+
+
+class TissueGeneratorMCPServer:
     """
-    MCP Server for Tissue Simulator.
+    MCP Server for Tissue Generator.
     
     Exposes tissue generation, slicing, and analysis capabilities as MCP tools.
     """
@@ -47,7 +60,7 @@ class TissueSimulatorMCPServer:
         if not MCP_AVAILABLE:
             raise ImportError("MCP library not installed. Install with: pip install mcp")
         
-        self.server = Server("tissue-simulator")
+        self.server = Server("tissue-generator")
         self.current_tissue: Optional[TissueSection] = None
         self.current_slicer: Optional[TissueSlicer] = None
         self.replicate_generator: Optional[ReplicateGenerator] = None
@@ -67,7 +80,7 @@ class TissueSimulatorMCPServer:
         
         @self.server.list_tools()
         async def list_tools() -> List[Tool]:
-            """List all available tissue simulator tools."""
+            """List all available tissue generator tools."""
             return [
                 Tool(
                     name="create_tissue",
@@ -359,11 +372,12 @@ class TissueSimulatorMCPServer:
                                 "description": "Distance threshold for 'radius' mode (micrometers)"
                             },
                             "interaction_factor": {
-                                "type": "number",
+                                "type": ["number", "string"],
                                 "description": (
                                     "Multiplier for 'mechanical' mode (default 1.5, PhysiCell's "
-                                    "mechanics interaction distance). Use the same rule for "
-                                    "targets and replicates."
+                                    "mechanics interaction distance), or the string 'auto' to "
+                                    "learn it from the source's pair correlation (1.5 if none). "
+                                    "Use the same rule for targets and replicates."
                                 ),
                                 "default": 1.5
                             }
@@ -390,7 +404,7 @@ class TissueSimulatorMCPServer:
                                 "description": (
                                     "Path to a graph-coloring-format CSV (with node_counts, "
                                     "edge_counts, neighbor_dist rows — the same shape that "
-                                    "tissue_simulator.graph_coloring.load_target_statistics_from_csv "
+                                    "tissue_generator.graph_coloring.load_target_statistics_from_csv "
                                     "reads)."
                                 )
                             },
@@ -486,7 +500,7 @@ class TissueSimulatorMCPServer:
                                 "type": "string",
                                 "description": (
                                     "Path to a graph-coloring-format CSV (same shape that "
-                                    "tissue_simulator.graph_coloring.load_target_statistics_from_csv "
+                                    "tissue_generator.graph_coloring.load_target_statistics_from_csv "
                                     "reads)."
                                 )
                             },
@@ -728,11 +742,12 @@ class TissueSimulatorMCPServer:
                                 "description": "Distance threshold for 'radius' mode (micrometers)"
                             },
                             "interaction_factor": {
-                                "type": "number",
+                                "type": ["number", "string"],
                                 "description": (
                                     "Multiplier for 'mechanical' mode (default 1.5, PhysiCell's "
-                                    "mechanics interaction distance). Use the same rule for "
-                                    "targets and replicates."
+                                    "mechanics interaction distance), or the string 'auto' to "
+                                    "learn it from the source's pair correlation (1.5 if none). "
+                                    "Use the same rule for targets and replicates."
                                 ),
                                 "default": 1.5
                             }
@@ -1294,7 +1309,8 @@ class TissueSimulatorMCPServer:
 
         network_mode = args.get("network_mode", "contact")
         network_radius = args.get("network_radius")
-        interaction_factor = float(args.get("interaction_factor", MECHANICAL_INTERACTION_FACTOR))
+        interaction_factor = _parse_interaction_factor(
+            args.get("interaction_factor", MECHANICAL_INTERACTION_FACTOR))
 
         try:
             source_tissue = load_tissue_from_csv(filepath)
@@ -1309,7 +1325,7 @@ class TissueSimulatorMCPServer:
             # Store network mode for replicate generator
             self.network_mode = network_mode
             self.network_radius = network_radius
-            self.interaction_factor = interaction_factor
+            self.interaction_factor = _learned_factor(self.target_stats, interaction_factor)
 
             result = {
                 "status": "success",
@@ -1808,7 +1824,8 @@ class TissueSimulatorMCPServer:
         use_current = args.get("use_current_tissue", False)
         network_mode = args.get("network_mode", "contact")
         network_radius = args.get("network_radius")
-        interaction_factor = float(args.get("interaction_factor", MECHANICAL_INTERACTION_FACTOR))
+        interaction_factor = _parse_interaction_factor(
+            args.get("interaction_factor", MECHANICAL_INTERACTION_FACTOR))
         
         try:
             if csv_filepath:
@@ -1861,7 +1878,7 @@ class TissueSimulatorMCPServer:
             # Store network mode for replicate generator
             self.network_mode = network_mode
             self.network_radius = network_radius
-            self.interaction_factor = interaction_factor
+            self.interaction_factor = _learned_factor(self.target_stats, interaction_factor)
             
             return [TextContent(
                 type="text",
@@ -2006,13 +2023,19 @@ class TissueSimulatorMCPServer:
             # Collect summary statistics
             replicate_summaries = []
             for tissue, stats in self.generated_replicates:
-                replicate_summaries.append({
+                summary = {
                     "replicate_id": stats.replicate_id,
                     "num_cells": stats.num_cells,
                     "cell_types": stats.cell_type_counts,
                     "packing_fraction": round(stats.packing_fraction, 4),
                     "divergence_score": round(stats.divergence_score, 4)
-                })
+                }
+                first_shell = (stats.packing_report or {}).get("first_shell")
+                if first_shell:
+                    summary["first_shell_ratios"] = {
+                        k: round(v, 4) for k, v in first_shell["ratios"].items()}
+                    summary["first_shell_same_window"] = first_shell.get("same_window")
+                replicate_summaries.append(summary)
             
             result = {
                 "status": "success",
@@ -2175,9 +2198,13 @@ class TissueSimulatorMCPServer:
             )
 
 
+# Deprecated alias for the pre-rename class name.
+TissueSimulatorMCPServer = TissueGeneratorMCPServer
+
+
 async def main():
     """Main entry point for the MCP server."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     await server.run()
 
 

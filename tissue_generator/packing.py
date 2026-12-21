@@ -3,14 +3,19 @@ Sphere packing algorithm for cell placement.
 """
 
 import math
+import time
 from collections import defaultdict
 from dataclasses import dataclass, fields
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
+from . import _shell
 from .density import Layout
 from .tissue import Cell
+
+_REFINE_MIN_CELLS = 50
+FIRST_SHELL_WARN_RATIO = 0.9
 
 
 def _stochastic_round(weights, total: int, rng: np.random.Generator) -> np.ndarray:
@@ -338,6 +343,21 @@ class PackingReport:
         normalized_distance_quantiles: p5/p50/p95 of ``d / (r_i + r_j)``.
         dense_bin_fraction_short: Fraction of bins with target >= 4 whose
             achieved count is below 0.9 * target (of all bins).
+        radius_assignment: ``'deck'`` when every ticket keeps one radius from
+            a source-matched deck (adaptive layouts), ``'per_candidate'`` when
+            a radius is drawn for every candidate position (legacy).
+        refinement: Summary of the first-shell refinement (``sweeps``,
+            ``energy_before``, ``energy_after``, ``n_moved``,
+            ``mean_displacement``, ``max_displacement``, ``accept_rate``,
+            ``s_target``, ``seconds``); None when refinement did not run.
+            All other fields describe the final (refined) positions.
+        first_shell: First-shell fidelity of the final cells against the
+            source (``factor``, ``replicate`` and ``source`` summaries,
+            ``ratios`` replicate / source, ``same_window``: whether the layout
+            window equals the source window, None when the source window is
+            unknown); None for thick slabs or layouts without a source
+            summary. A deterministic measurement, so it is reported for every
+            strategy. Ratios are only comparable when ``same_window`` is True.
     """
     n_target: int
     n_placed: int
@@ -358,6 +378,9 @@ class PackingReport:
     clearance_quantiles: Optional[Dict[str, float]] = None
     normalized_distance_quantiles: Optional[Dict[str, float]] = None
     dense_bin_fraction_short: Optional[float] = None
+    radius_assignment: Optional[str] = None
+    refinement: Optional[Dict[str, float]] = None
+    first_shell: Optional[Dict] = None
 
     @property
     def bin_correlation(self) -> float:
@@ -377,13 +400,18 @@ class PackingReport:
         for key in ('clearance_quantiles', 'normalized_distance_quantiles'):
             if out[key] is not None:
                 out[key] = dict(out[key])
+        if self.refinement is not None:
+            out['refinement'] = dict(self.refinement)
+        if self.first_shell is not None:
+            out['first_shell'] = {k: dict(v) if isinstance(v, dict) else v
+                                  for k, v in self.first_shell.items()}
         out['bin_correlation'] = self.bin_correlation
         return out
 
 
 class InhomogeneousPacker:
     """
-    Pack cells so that local density follows a :class:`~tissue_simulator.density.Layout`.
+    Pack cells so that local density follows a :class:`~tissue_generator.density.Layout`.
 
     1. The window is split into square bins; each bin's quota is proportional
        to the layout intensity it covers (largest-remainder rounding).
@@ -396,6 +424,11 @@ class InhomogeneousPacker:
        and a one-bin halo are relaxed by soft-sphere pushes. No cell moves more
        than ``displacement_cap`` from where it was placed, and relaxation stops
        once the overlap fraction reaches the source region's.
+    4. Adaptive layouts that carry a first-shell profile (``layout.shell``) are
+       then refined (:meth:`_refine_shell`): greedy single-cell moves lower the
+       squared mismatch between the replicate's and the source's size-normalised
+       pair counts. Each cell stays in its quota bin, off zero-intensity pixels
+       and within ``refine_cap`` of where it was packed; z never changes.
 
     The z coordinate is uniform through the thickness; use a thin slab
     (thickness below one cell diameter) to mirror a 2D source region.
@@ -409,7 +442,11 @@ class InhomogeneousPacker:
                  insertion_candidates: int = 20,
                  max_relax_iterations: int = 100,
                  displacement_cap: Optional[float] = None,
-                 placeholder_type: str = "default"):
+                 placeholder_type: str = "default",
+                 radius_assignment: Optional[str] = None,
+                 refine_shell: Optional[bool] = None,
+                 refine_sweeps: int = 20,
+                 refine_cap: Optional[float] = None):
         """
         Args:
             bounds: (height, width, thickness) of the tissue; height and width
@@ -424,8 +461,21 @@ class InhomogeneousPacker:
             max_relax_iterations: Cap on relaxation sweeps.
             displacement_cap: Largest relaxation move in µm; defaults to half
                 the median radius.
+            radius_assignment: ``'deck'`` or ``'per_candidate'``; by default
+                ``'deck'`` for adaptive layouts and ``'per_candidate'`` otherwise.
             placeholder_type: Cell type given to placed cells (labels are
                 normally assigned afterwards).
+            refine_shell: Refine positions towards the source's first-shell
+                pair profile after packing. None (default) enables it when
+                ``radius_assignment == 'deck'``; False disables it. It only
+                runs for adaptive layouts with ``layout.shell``, at least 50
+                cells and a thin slab (thickness at most twice the median
+                radius), because the profile is a 2-D measurement.
+            refine_sweeps: Maximum refinement sweeps (each cell proposes one
+                move per sweep); stops earlier when a sweep lowers the energy
+                by less than 0.1%.
+            refine_cap: Largest distance in µm a cell may end from its
+                pre-refinement position; defaults to the median radius.
         """
         height, width, _ = bounds
         if abs(width - layout.width) > 1e-6 or abs(height - layout.height) > 1e-6:
@@ -450,6 +500,19 @@ class InhomogeneousPacker:
                 bin_size = max(0.5 * (layout.bandwidth or 20.0), 10.0)
         self.bin_pixels = max(1, int(round(bin_size / layout.grid_step)))
         self.bin_size = self.bin_pixels * layout.grid_step
+        # Adaptive layouts deal each ticket one radius from a source-matched
+        # deck; legacy layouts (and fit-time null packs) redraw per candidate.
+        if radius_assignment is None:
+            radius_assignment = ("deck" if getattr(layout, "strategy", "legacy") == "adaptive"
+                                 else "per_candidate")
+        if radius_assignment not in ("deck", "per_candidate"):
+            raise ValueError("radius_assignment must be 'deck' or 'per_candidate'")
+        self.radius_assignment = radius_assignment
+        self.refine_shell = (radius_assignment == "deck" if refine_shell is None
+                             else bool(refine_shell))
+        self.refine_sweeps = int(refine_sweeps)
+        self.refine_cap = (layout.marks.median_radius if refine_cap is None
+                           else float(refine_cap))
         self._rng = np.random.default_rng(seed)
         self.report: Optional[PackingReport] = None
 
@@ -483,7 +546,32 @@ class InhomogeneousPacker:
         row = min(max(int(y // self.bin_size), 0), self._rows - 1)
         return row * self._cols + col
 
-    def _candidate(self, b: int):
+    def _bin_density(self, b: int) -> float:
+        """Intensity-weighted mean layout intensity over the positive pixels of bin ``b``."""
+        _, cumulative = self._bin_pixels(b)
+        weights = np.diff(cumulative, prepend=0.0)
+        return float(np.sum(weights * weights) / cumulative[-1])
+
+    def _radius_deck(self, tickets: np.ndarray) -> np.ndarray:
+        """One radius per ticket whose marginal equals the source radii.
+
+        The deck is the pool's order statistics at stratified quantiles
+        ``(k + u_k) / n`` (actual pool values, no interpolation). Radii are
+        handed out in the rank order of provisional density-conditioned draws,
+        which keeps the density-size relationship.
+        """
+        rng, marks = self._rng, self.layout.marks
+        n = len(tickets)
+        pool = np.sort(np.concatenate(marks.radii_by_bin))
+        q = (np.arange(n) + rng.random(n)) / n
+        deck = pool[np.minimum((q * pool.size).astype(int), pool.size - 1)]
+        density = {int(b): self._bin_density(b) for b in np.unique(tickets)}
+        provisional = np.array([marks.draw(rng, density[int(b)]) for b in tickets])
+        radii = np.empty(n)
+        radii[np.argsort(provisional, kind='stable')] = deck
+        return radii
+
+    def _candidate(self, b: int, r: Optional[float] = None):
         # Pixel in proportion to intensity (never a zero-intensity void),
         # then a uniform point inside it.
         rng = self._rng
@@ -495,7 +583,8 @@ class InhomogeneousPacker:
         x = rng.uniform(ix * step, min((ix + 1) * step, self.bounds[1]))
         y = rng.uniform(iy * step, min((iy + 1) * step, self.bounds[0]))
         local_density = float(self.layout.intensity[iy, ix])
-        r = self.layout.marks.draw(rng, local_density)
+        if r is None:
+            r = self.layout.marks.draw(rng, local_density)
         height, width, thickness = self.bounds
         if self.allow_boundary_cells or thickness < 2 * r:
             z = rng.uniform(0.0, thickness) if thickness > 0 else 0.0
@@ -540,18 +629,18 @@ class InhomogeneousPacker:
 
     # -- stages ---------------------------------------------------------------
 
-    def _place_by_addition(self, b: int) -> bool:
+    def _place_by_addition(self, b: int, radius: Optional[float] = None) -> bool:
         for _ in range(self.max_failures):
-            x, y, z, r, valid = self._candidate(b)
+            x, y, z, r, valid = self._candidate(b, radius)
             if valid and self._fits(x, y, z, r):
                 self._add(x, y, z, r)
                 return True
         return False
 
-    def _insert_at_best_clearance(self, b: int) -> None:
+    def _insert_at_best_clearance(self, b: int, radius: Optional[float] = None) -> None:
         best, best_score = None, -math.inf
         for _ in range(self.insertion_candidates):
-            x, y, z, r, valid = self._candidate(b)
+            x, y, z, r, valid = self._candidate(b, radius)
             score = self._clearance(x, y, z, r) if valid else -math.inf
             if best is None or score > best_score:
                 best, best_score = (x, y, z, r), score
@@ -638,6 +727,207 @@ class InhomogeneousPacker:
                     break
         return violating / n
 
+    def _refine_enabled(self) -> bool:
+        layout = self.layout
+        shell = getattr(layout, "shell", None)
+        return bool(
+            self.refine_shell and self.refine_sweeps > 0
+            and getattr(layout, "strategy", "legacy") == "adaptive"
+            and shell and len(shell.get("edges", ())) > 1 and len(shell.get("pairs_per_cell", ())) > 0
+            and len(self._xs) >= _REFINE_MIN_CELLS
+            and self._thin_slab())
+
+    def _thin_slab(self) -> bool:
+        """Thickness at most twice the median radius (cells overlap in projection)."""
+        return self.bounds[2] <= 2.0 * self.layout.marks.median_radius
+
+    def _first_shell_report(self) -> Optional[Dict]:
+        """Final-cell first-shell summary against the source's (no RNG)."""
+        layout = self.layout
+        shell = getattr(layout, "shell", None)
+        source = shell.get("summary") if shell else None
+        if not source or not self._thin_slab() or not self._xs:
+            return None
+        rep = _shell.first_shell_summary(
+            np.column_stack([self._xs, self._ys]), np.asarray(self._rs),
+            layout.width, layout.height, factor=1.5)
+        same = None
+        if "width" in shell and "height" in shell:
+            same = bool(abs(shell["width"] - layout.width) < 1e-6
+                        and abs(shell["height"] - layout.height) < 1e-6)
+        return {"factor": 1.5, "replicate": rep, "source": dict(source),
+                "ratios": _shell.first_shell_ratios(rep, source), "same_window": same}
+
+    def _refine_shell(self, s_target: float = 2.0, taper_end: float = 3.5,
+                      sigma_factor: float = 0.25, min_gain: float = 1e-3) -> Dict[str, float]:
+        """Greedy position refinement towards the source's first-shell profile.
+
+        The objective is ``E = sum_k (h_k - t_k)^2 / (t_k + 5)`` over the pair
+        counts ``h_k`` of the replicate (2-D distances) in the source's s-bins
+        (``s = d / (r_i + r_j)``), against ``t_k = pairs_per_cell_k * n / 2``,
+        each bin weighted by a taper: 1 up to ``s_target``, then falling
+        along a smoothstep curve to 0 at ``taper_end`` (clamped to the stored profile's last
+        edge). The guard bins keep moves from pulling pairs in across a hard
+        edge at ``s_target``. Every cell proposes one truncated
+        Gaussian move per sweep (sigma = ``sigma_factor`` x median radius, cut
+        at 3 sigma) and a move is kept only if E drops strictly. A move must
+        stay in its x/y bounds, in its pre-refinement quota bin, on a pixel with
+        positive intensity and within ``refine_cap`` of its starting point,
+        and must not create a 3-D pair below ``kappa`` (a pair already below
+        kappa may only move apart). z never changes.
+
+        Cells are processed in batches that cannot interact: the window is
+        cut into squares at least the pair-search range wide, a batch holds at
+        most one cell per square and only squares of one checkerboard colour.
+        Each batch evaluates all its moves with NumPy against frozen
+        neighbour lists (built once per sweep with enough slack for every
+        cell's single move); acceptance then runs sequentially on the shared
+        histogram. All randomness comes from ``self._rng``.
+        """
+        from scipy.spatial import cKDTree
+        t0 = time.perf_counter()
+        layout, rng = self.layout, self._rng
+        shell = layout.shell
+        edges = np.asarray(shell["edges"], dtype=float)
+        bw = float(edges[1] - edges[0])
+        per_cell = np.asarray(shell["pairs_per_cell"], dtype=float)
+        end = min(float(taper_end), float(edges[-1]))
+        nb = min(int(np.count_nonzero(edges[1:] <= end + 1e-9)), per_cell.size)
+        s_hi = nb * bw
+        centres = (np.arange(nb) + 0.5) * bw
+        u = np.clip((s_hi - centres) / max(s_hi - s_target, 1e-9), 0.0, 1.0)
+        taper = u * u * (3.0 - 2.0 * u)
+        kappa = float(layout.kappa)
+        height, width, _ = self.bounds
+        xy = np.column_stack([self._xs, self._ys])
+        z, r = np.asarray(self._zs, dtype=float), np.asarray(self._rs, dtype=float)
+        n = len(r)
+        xy0 = xy.copy()
+        target = per_cell[:nb] * n / 2.0
+        weight = taper / (target + 5.0)
+
+        def histogram():
+            _, _, s = _shell._pairs(xy, r, s_hi)
+            return np.bincount(np.minimum((s / bw).astype(int), nb - 1), minlength=nb)
+
+        def energy(h):
+            return float(np.sum(weight * (h - target) ** 2))
+
+        median = layout.marks.median_radius
+        sigma, max_step = sigma_factor * median, 3.0 * sigma_factor * median
+        cap2 = self.refine_cap ** 2
+        r_max = float(r.max())
+        reach = s_hi * 2.0 * r_max + 2.0 * max_step     # pair search range, any sweep
+        step_px, intensity = layout.grid_step, layout.intensity
+        ny, nx = intensity.shape
+        margin = 0.0 if self.allow_boundary_cells else r
+
+        def bin_index(p):
+            col = np.clip((p[:, 0] // self.bin_size).astype(int), 0, self._cols - 1)
+            row = np.clip((p[:, 1] // self.bin_size).astype(int), 0, self._rows - 1)
+            return row * self._cols + col
+
+        def has_intensity(p):
+            ix = np.clip((p[:, 0] // step_px).astype(int), 0, nx - 1)
+            iy = np.clip((p[:, 1] // step_px).astype(int), 0, ny - 1)
+            return intensity[iy, ix] > 0
+
+        bin0 = bin_index(xy0)
+        h = histogram().astype(float)
+        energy_before = e_now = energy(h)
+        proposed = accepted = sweeps = 0
+        for sweep in range(self.refine_sweeps):
+            # Draws first (fixed amount per sweep), then geometry.
+            keys = rng.random(n)
+            steps = rng.normal(size=(n, 2)) * sigma
+            norm = np.hypot(steps[:, 0], steps[:, 1])
+            steps *= np.minimum(1.0, max_step / np.maximum(norm, 1e-300))[:, None]
+
+            pairs = cKDTree(xy).query_pairs(reach, output_type="ndarray")
+            if pairs.size:
+                a, b = pairs[:, 0], pairs[:, 1]
+                d = np.hypot(xy[a, 0] - xy[b, 0], xy[a, 1] - xy[b, 1])
+                keep = d <= s_hi * (r[a] + r[b]) + 2.0 * max_step
+                a, b = a[keep], b[keep]
+            else:
+                a = b = np.zeros(0, dtype=int)
+            src = np.concatenate([a, b])
+            order = np.argsort(src, kind="stable")
+            nbr = np.concatenate([b, a])[order]
+            count = np.bincount(src, minlength=n)
+            start = np.cumsum(count) - count
+
+            cell = (xy[:, 0] // reach).astype(int), (xy[:, 1] // reach).astype(int)
+            cell_id = cell[1] * (int(width // reach) + 2) + cell[0]
+            colour = (cell[0] % 2) + 2 * (cell[1] % 2)
+            by_cell = np.lexsort((keys, cell_id))
+            first = np.r_[True, cell_id[by_cell][1:] != cell_id[by_cell][:-1]]
+            rank = np.empty(n, dtype=int)
+            rank[by_cell] = np.arange(n) - np.maximum.accumulate(np.where(first, np.arange(n), 0))
+            batch = rank * 4 + colour
+            ordered = np.argsort(batch, kind="stable")
+            cuts = np.flatnonzero(np.diff(batch[ordered])) + 1
+
+            for ib in np.split(ordered, cuts):
+                proposed += ib.size
+                new = xy[ib] + steps[ib]
+                m = margin if np.isscalar(margin) else margin[ib]
+                ok = ((new[:, 0] >= m) & (new[:, 0] <= width - m)
+                      & (new[:, 1] >= m) & (new[:, 1] <= height - m)
+                      & (np.sum((new - xy0[ib]) ** 2, axis=1) <= cap2)
+                      & (bin_index(new) == bin0[ib]) & has_intensity(new))
+                ib, new = ib[ok], new[ok]
+                if not ib.size:
+                    continue
+                cnt = count[ib]
+                total = int(cnt.sum())
+                if total == 0:
+                    continue
+                mv = np.repeat(np.arange(ib.size), cnt)
+                pos = (np.arange(total) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+                       + np.repeat(start[ib], cnt))
+                j = nbr[pos]
+                i = ib[mv]
+                rs = r[i] + r[j]
+                dz2 = (z[i] - z[j]) ** 2
+                dxy_old = np.hypot(xy[i, 0] - xy[j, 0], xy[i, 1] - xy[j, 1])
+                dxy_new = np.hypot(new[mv, 0] - xy[j, 0], new[mv, 1] - xy[j, 1])
+                s_old, s_new = dxy_old / rs, dxy_new / rs
+                f_old = np.sqrt(dxy_old ** 2 + dz2) / rs
+                f_new = np.sqrt(dxy_new ** 2 + dz2) / rs
+                bad = (f_new < kappa) & ~((f_old < kappa) & (f_new > f_old))
+                free = np.bincount(mv[bad], minlength=ib.size) == 0
+                in_old, in_new = s_old < s_hi, s_new < s_hi
+                dh = (np.bincount((mv * nb + np.minimum((s_new / bw).astype(int), nb - 1))[in_new],
+                                  minlength=ib.size * nb)
+                      - np.bincount((mv * nb + np.minimum((s_old / bw).astype(int), nb - 1))[in_old],
+                                    minlength=ib.size * nb)).reshape(ib.size, nb)
+                for k in np.flatnonzero(free):
+                    delta = dh[k]
+                    gain = float(np.dot(weight, delta * (2.0 * (h - target) + delta)))
+                    if gain < 0.0:
+                        h += delta
+                        xy[ib[k]] = new[k]
+                        accepted += 1
+            sweeps = sweep + 1
+            e_prev, e_now = e_now, energy(h)
+            if e_prev - e_now < min_gain * e_prev:
+                break
+
+        h_final = histogram()
+        move = np.hypot(xy[:, 0] - xy0[:, 0], xy[:, 1] - xy0[:, 1])
+        moved = np.flatnonzero(move > 0.0)
+        for i in moved:
+            self._grid.move(int(i), (self._xs[i], self._ys[i], self._zs[i]),
+                            (float(xy[i, 0]), float(xy[i, 1]), self._zs[i]))
+            self._xs[i], self._ys[i] = float(xy[i, 0]), float(xy[i, 1])
+        return {"sweeps": sweeps, "energy_before": energy_before,
+                "energy_after": energy(h_final.astype(float)), "n_moved": int(moved.size),
+                "mean_displacement": float(move.mean()), "max_displacement": float(move.max()),
+                "accept_rate": accepted / max(proposed, 1), "s_target": float(s_target),
+                "taper_end": float(s_hi),
+                "seconds": time.perf_counter() - t0}
+
     def pack(self) -> List[Cell]:
         """Place ``layout.n_target`` cells and store a :class:`PackingReport`."""
         layout = self.layout
@@ -651,17 +941,26 @@ class InhomogeneousPacker:
         tickets = np.repeat(np.arange(quotas.size), quotas.ravel())
         self._rng.shuffle(tickets)
 
+        deck = None
+        if self.radius_assignment == "deck" and len(tickets):
+            deck = self._radius_deck(tickets)
+
         saturated = np.zeros(quotas.size, dtype=bool)
         deficit = []
-        for b in tickets:
-            if saturated[b] or not self._place_by_addition(b):
+        deficit_radii = []
+        for i, b in enumerate(tickets):
+            radius = None if deck is None else float(deck[i])
+            if saturated[b] or not self._place_by_addition(b, radius):
                 saturated[b] = True
                 deficit.append(b)
+                deficit_radii.append(radius)
         n_rsa = len(self._xs)
-        for b in deficit:
-            self._insert_at_best_clearance(b)
+        for b, radius in zip(deficit, deficit_radii):
+            self._insert_at_best_clearance(b, radius)
         n_relaxed, iterations, max_displacement = (
             self._relax(set(deficit)) if deficit else (0, 0, 0.0))
+        # Last stage, so every RNG draw above is unchanged when it is off.
+        refinement = self._refine_shell() if self._refine_enabled() else None
 
         achieved = np.zeros(quotas.size, dtype=int)
         for x, y in zip(self._xs, self._ys):
@@ -688,6 +987,9 @@ class InhomogeneousPacker:
             quota_floor_source=self.quota_floor_source,
             clearance_quantiles=gap_q, normalized_distance_quantiles=norm_q,
             dense_bin_fraction_short=dense_short,
+            radius_assignment='per_candidate' if deck is None else 'deck',
+            refinement=refinement,
+            first_shell=self._first_shell_report(),
         )
 
         cells = []

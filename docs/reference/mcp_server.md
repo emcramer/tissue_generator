@@ -1,3 +1,3 @@
 # mcp.server
 
-::: tissue_simulator.mcp.server
+::: tissue_generator.mcp.server

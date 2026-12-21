@@ -2,7 +2,7 @@
 Spatial analysis of 2D tissue slices.
 """
 
-from tissue_simulator import TissueSection, TissueSlicer, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, TissueSlicer, SpatialNetworkAnalyzer
 import matplotlib.pyplot as plt
 import numpy as np
 

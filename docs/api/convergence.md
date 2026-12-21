@@ -2,7 +2,7 @@
 
 ## Overview
 
-`tissue_simulator.convergence` provides stationarity and convergence-detection
+`tissue_generator.convergence` provides stationarity and convergence-detection
 utilities for agent-based-model (ABM) trajectories. The intended use case is
 identifying when a simulated tissue ABM has left its initial transient and
 reached steady state, so that subsequent samples can be treated as draws from
@@ -20,8 +20,8 @@ For replicate-count planning on top of these converged samples see
 
 ## Public API
 
-The public names below match `tissue_simulator/__init__.py` and can be imported
-either from the top-level package or from `tissue_simulator.convergence`.
+The public names below match `tissue_generator/__init__.py` and can be imported
+either from the top-level package or from `tissue_generator.convergence`.
 
 ### `adf_test(series, regression="c") -> dict`
 
@@ -106,7 +106,7 @@ transient followed by a stationary AR(1) signal, then asks
 ```python
 import numpy as np
 
-from tissue_simulator.convergence import find_convergence_time
+from tissue_generator.convergence import find_convergence_time
 
 # step 1: build a synthetic trajectory: noisy transient ramp then AR(1) steady state.
 rng = np.random.default_rng(seed=20260515)

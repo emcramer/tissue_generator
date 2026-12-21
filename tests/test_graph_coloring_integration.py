@@ -6,7 +6,7 @@ import random
 
 import pytest
 import numpy as np
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     SpherePacker,
     TissueSlicer,

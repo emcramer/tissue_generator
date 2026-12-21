@@ -1,7 +1,7 @@
 """
 PhysiCell initial-condition CSV exporter.
 
-This module bridges ``tissue_simulator`` outputs (:class:`TissueSection`
+This module bridges ``tissue_generator`` outputs (:class:`TissueSection`
 instances and 2D slice cell lists from :class:`TissueSlicer`) into the
 initial-condition (IC) CSV format consumed by PhysiCell.
 
@@ -84,7 +84,7 @@ class PhysiCellExporter:
     -----
     PhysiCell expects all initial cells to lie inside the configured
     simulation domain. This exporter does not clip or shift coordinates;
-    callers should align ``tissue_simulator`` bounds to PhysiCell's domain
+    callers should align ``tissue_generator`` bounds to PhysiCell's domain
     upstream of export.
     """
 

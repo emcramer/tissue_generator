@@ -27,7 +27,7 @@ pip install networkx
 ### Analyze 3D Tissue
 
 ```python
-from tissue_simulator import TissueSection, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, SpatialNetworkAnalyzer
 
 # Generate tissue
 tissue = TissueSection(400, 400, 100, cell_radii={'type_a': (5, 10)})
@@ -48,7 +48,7 @@ print(f"Clustering: {global_stats.avg_clustering:.4f}")
 ### Analyze 2D Slice
 
 ```python
-from tissue_simulator import TissueSlicer
+from tissue_generator import TissueSlicer
 
 # Create slice
 slicer = TissueSlicer(tissue)
@@ -96,9 +96,26 @@ graph = analyzer.build_network_from_tissue(tissue, mode="mechanical", interactio
 - `interaction_factor` defaults to `MECHANICAL_INTERACTION_FACTOR` (1.5). With
   factor 1.01 the graph equals the `"contact"` graph; larger factors give
   supersets. Works for 3D tissues and 2D slices.
+- `interaction_factor="auto"` learns the factor from the cells being graphed:
+  the first minimum of the size-normalised pair correlation `g(s)`, with
+  `s = d / (r_i + r_j)`. `g` is binned in `s` at 0.05, smoothed with a Gaussian
+  of sigma 0.1, and the factor is the first minimum after the first peak,
+  accepted only if the shell is significant: at least 50 cells, a smoothed peak
+  of at least 1.2, a minimum at least 15% below the peak, and a peak-to-minimum
+  difference of more than 4 Poisson standard errors. If there is no such
+  minimum (for example a Poisson pattern), the factor falls back to 1.5 and a
+  warning is raised; a dense random-sequential-addition pattern can have a
+  genuine shell and then returns a value. `"auto"` measures the x-y projection
+  and is meant for 2-D or thin-slab sources. A 3D tissue uses its
+  x, y centres in a `width` x `height` window; a slice uses its 2D centres and
+  intersection radii in the bounding box of those centres. Any other string, or
+  a non-positive number, raises `ValueError`.
 - Every graph records its rule in
-  `graph.graph["network_rule"] = {"mode", "radius", "interaction_factor"}`
-  (`interaction_factor` is `None` unless the mode is `"mechanical"`).
+  `graph.graph["network_rule"] = {"mode", "radius", "interaction_factor", "interaction_factor_source"}`
+  (both factor entries are `None` unless the mode is `"mechanical"`).
+  `interaction_factor` is always the number used; `interaction_factor_source`
+  is `"fixed"` (a number was given), `"auto"` (learned) or `"auto_fallback"`
+  (`"auto"` requested, none found, 1.5 used).
 - Use the **identical rule** for source target statistics and replicates;
   statistics from different rules are not comparable.
 
@@ -291,7 +308,7 @@ print(f"Radius edges: {radius_stats.total_edges}")
 ### Analyze Multiple Slices
 
 ```python
-from tissue_simulator import create_standard_slices
+from tissue_generator import create_standard_slices
 
 slicers = create_standard_slices(tissue, num_slices=5)
 
@@ -443,6 +460,6 @@ For tissues with > 1000 cells:
 
 ## See Also
 
-- [Tissue Simulator Core API](core.md)
+- [Tissue Generator Core API](core.md)
 - [Slicing Documentation](slicing.md)
 - [NetworkX Documentation](https://networkx.org/)

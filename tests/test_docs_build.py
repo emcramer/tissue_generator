@@ -5,12 +5,12 @@ docs/changelog.md, docs/reference/*.md, etc.) against regressions:
 
 - broken cross-references inside pages the site owns
 - pages dropped from the navigation
-- mkdocstrings autodoc failing to import a tissue_simulator submodule
+- mkdocstrings autodoc failing to import a tissue_generator submodule
 - the include-markdown plugin losing track of ../CHANGELOG.md
 
 If any of the docs toolchain isn't installed (e.g. on a minimal CI image),
 the test is skipped rather than failed - it's a docs-site regression check,
-not a hard prerequisite for shipping tissue_simulator itself.
+not a hard prerequisite for shipping tissue_generator itself.
 """
 
 from __future__ import annotations

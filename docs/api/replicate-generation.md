@@ -36,10 +36,29 @@ earlier behaviour. `interaction_factor` is accepted by `ReplicateGenerator`,
 `from_coordinates`, `load_target_statistics_from_tissue` and
 `load_target_statistics_from_coordinates`.
 
+`interaction_factor="auto"` learns the factor from the source: the first
+minimum of its size-normalised pair correlation `g(s)`, `s = d / (r_i + r_j)`
+(bins of 0.05 in `s`, Gaussian smoothing with sigma 0.1, first minimum after the
+first peak and significantly below it: at least 50 cells, a peak of at least 1.2,
+a minimum at least 15% below the peak, and a peak-to-minimum difference of more
+than 4 Poisson standard errors). If there is none (a Poisson source), the factor
+is 1.5 and a warning is raised. A dense random-sequential-addition source can
+have a genuine shell and then returns a value. `"auto"` measures the x-y
+projection, so it is meant for 2-D or thin-slab sources.
+The factor is learned once, on the source. `from_coordinates` and the
+`load_target_statistics_from_*` functions record it in
+`TargetStatistics.network_rule`, and `ReplicateGenerator(..., interaction_factor="auto")`
+reads it from there, so every replicate graph uses the source's number and is
+never refit. If the target statistics carry no mechanical factor (for example
+CSV tables), the generator warns and uses 1.5. `gen.interaction_factor` is
+always a float.
+
 Targets and replicates must be measured with the same rule.
 `TargetStatistics.network_rule` records the rule
-(`{"mode", "radius", "interaction_factor"}`, `None` for CSV tables) and
-`ReplicateGenerator` warns when it differs from its own `network_rule`.
+(`{"mode", "radius", "interaction_factor", "interaction_factor_source"}`, `None`
+for CSV tables); the source is `"fixed"`, `"auto"` or `"auto_fallback"`.
+`ReplicateGenerator` warns when the mode, radius or numeric factor differs from
+its own `network_rule`; the source label is not compared.
 
 ## Key Features
 
@@ -102,6 +121,13 @@ Supporting features:
 
 - **`n_restarts`**: run several independent SA colorings per replicate and keep
   the lowest-cost one (hardens against bad local minima).
+- **Step budget**: the default schedule cools from 100 to 0.1 at a rate of
+  0.995 per step, which ends after about 1,400 swaps whatever
+  `max_iterations` is. To use a larger budget with the legacy strategy, pass a
+  matching `cooling_rate`, for example `(0.1 / 100) ** (1 / max_iterations)`.
+  With `strategy="adaptive"` and a density model the generator does this
+  itself: the budget is the larger of 20,000 and ten swaps per cell, unless
+  `coloring_params` sets `cooling_rate` or `max_iterations`.
 - **Adaptive stopping**: pass `patience` inside `coloring_params` to stop SA once
   the cost plateaus (uses the cost trajectory; see `colorize(return_history=True)`
   and `convergence.find_convergence_time`).
@@ -119,7 +145,7 @@ replicate is then packed on its own density layout, and the annealer also
 matches the layout's expected composition in 40 µm bins.
 
 ```python
-from tissue_simulator import ReplicateGenerator
+from tissue_generator import ReplicateGenerator
 
 # Fits target statistics and the density model from one coordinate CSV.
 gen = ReplicateGenerator.from_coordinates(
@@ -234,7 +260,7 @@ pip install pandas networkx
 ### Generate from Existing Tissue
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     load_target_statistics_from_tissue,
     ReplicateGenerator
@@ -266,7 +292,7 @@ replicates = generator.generate_replicates(num_replicates=10)
 ### Generate from CSV File
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     load_target_statistics_from_csv,
     ReplicateGenerator
 )
@@ -296,7 +322,7 @@ is_boundary`) — use `load_target_statistics_from_coordinates`, which returns a
 density). Added in v0.1.7.
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     load_target_statistics_from_coordinates,
     ReplicateGenerator,
 )
@@ -360,7 +386,7 @@ fibroblast,fibroblast,30,0.11,0.0,0.0
 Defines the spatial patterns to match:
 
 ```python
-from tissue_simulator import TargetStatistics, InteractionStatistics
+from tissue_generator import TargetStatistics, InteractionStatistics
 
 target = TargetStatistics(
     interaction_stats=[
@@ -405,6 +431,16 @@ generator = ReplicateGenerator(
     packing_params=None,     # extra InhomogeneousPacker arguments
 )
 ```
+
+`packing_params` is passed to `InhomogeneousPacker`. Useful keys for adaptive
+models: `refine_shell` (None, the default, turns first-shell refinement on for
+adaptive layouts; False turns it off), `refine_sweeps` (maximum sweeps, default
+20), `refine_cap` (largest distance in µm a cell may move during refinement,
+default one median radius) and `radius_assignment` (`"deck"` or
+`"per_candidate"`). Refinement runs only for thin slabs (thickness at most twice
+the median radius) of at least 50 cells, and only when the model carries a
+first-shell profile; see
+[First-shell fidelity](../notes/density-aware-packing.md#first-shell-fidelity).
 
 `ReplicateGenerator.from_coordinates(path, ...)` builds a density-aware
 generator directly from a coordinate CSV; see
@@ -492,18 +528,41 @@ stats = ReplicateStatistics(
 - `layout_units`: placed units of the layout (`centers`, `outer_radii`,
   `inner_radii`, `kinds`, `n_requested`, `n_placed`, `shortfall`, `anchored`);
   None when the model has none
+- `fidelity["anneal_budget"]`: the maximum number of swaps the annealer was
+  allowed (adaptive strategy). A user-supplied `cooling_rate` or `patience` in
+  `coloring_params` can stop the run earlier, so it is not the number of swaps
+  run.
 - `fidelity`: diagnostics against the source (`size_nll`, `size_ks_by_type`,
   `nn_distance_quantiles`, `mixing_index`, `organization_rmse`,
   `interface_fraction`, `n_components`, `n_holes`, `persistence_distance`
   per type: H0 Wasserstein-1 of source vs replicate KDE maps); None unless
   `diagnostics` is on. Evidence, not calibrated intervals.
+- `fidelity["first_shell"]` (adaptive replicates with diagnostics on):
+  `{"factor": 1.5, "replicate": summary, "source": summary, "ratios": {...}, "same_window": bool}`.
+  `same_window` says whether the replicate window has the source's size
+  (None for models saved before this field existed); the ratios are only
+  comparable, and the warning is only raised, when it is true.
+  A summary holds `mean_degree` (mechanical graph at the factor),
+  `overlap_pairs_per_cell` (pairs closer than `r_i + r_j`), `median_radius` and
+  `area_fraction`; `ratios` holds replicate over source for each. A warning is
+  raised when an adaptive replicate's `mean_degree` ratio is below 0.9. The
+  source's value assumes the replicate window has the source's cell density.
 - `separation`: nearest-neighbor `clearance_quantiles`,
   `normalized_distance_quantiles` and `n_nearest_neighbour`
 
 `packing_report` (`PackingReport.to_dict()`) also carries `bin_shortfall`,
 `quota_floor`, `quota_floor_source` (`"layout"` or `"legacy"`),
 `clearance_quantiles`, `normalized_distance_quantiles` and
-`dense_bin_fraction_short`.
+`dense_bin_fraction_short`, `radius_assignment` (`"deck"` for adaptive
+layouts, `"per_candidate"` otherwise), `refinement` (None, or `sweeps`,
+`energy_before`, `energy_after`, `n_moved`, `mean_displacement`,
+`max_displacement`, `accept_rate`, `s_target`, `seconds`) and `first_shell`.
+
+`layout_organization` also records `failed` (`"coverage"` or `"composition"`)
+and `best_coverage` when no proposal met the criteria and the best-coverage
+fallback was used. Replicate windows much smaller than the source region
+cannot span the source's trend range, so the fallback is likely there. With a
+trend in the model, use a window at least as large as the source region.
 
 ## Export Functions
 
@@ -778,6 +837,6 @@ Compare normalized interactions:
 ## See Also
 
 - [Spatial Analysis Documentation](spatial-analysis.md)
-- [Tissue Simulator Core API](core.md)
+- [Tissue Generator Core API](core.md)
 - [MCP Integration Guide](mcp.md)
 - Example scripts in `examples/` directory

@@ -17,7 +17,7 @@ The slicing module enables extraction of 2D planar sections through 3D tissue at
 ## Quick Start
 
 ```python
-from tissue_simulator import TissueSection, TissueSlicer
+from tissue_generator import TissueSection, TissueSlicer
 
 # Generate 3D tissue
 tissue = TissueSection(400, 400, 100, cell_radii=(5, 15))
@@ -195,7 +195,7 @@ for i, slicer in enumerate(slicers):
 ### Example 1: Simple Horizontal Slice
 
 ```python
-from tissue_simulator import TissueSection, TissueSlicer
+from tissue_generator import TissueSection, TissueSlicer
 
 # Generate tissue
 tissue = TissueSection(400, 400, 100, cell_radii=(5, 15))
@@ -237,7 +237,7 @@ print(f"Cell types: {stats['cell_types']}")
 ### Example 3: Serial Sections
 
 ```python
-from tissue_simulator import create_standard_slices
+from tissue_generator import create_standard_slices
 
 # Create 5 parallel slices
 slicers = create_standard_slices(tissue, num_slices=5)
@@ -416,4 +416,4 @@ for i in range(20):
 ## See Also
 
 - [Core API](core.md) - tissue/cell/packer reference
-- [Examples](https://github.com/emcramer/tissue_simulator/tree/main/examples) - Working code samples
+- [Examples](https://github.com/emcramer/tissue_generator/tree/main/examples) - Working code samples

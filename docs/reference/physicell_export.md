@@ -1,3 +1,3 @@
 # physicell_export
 
-::: tissue_simulator.physicell_export
+::: tissue_generator.physicell_export

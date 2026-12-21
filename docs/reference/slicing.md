@@ -1,3 +1,3 @@
 # slicing
 
-::: tissue_simulator.slicing
+::: tissue_generator.slicing

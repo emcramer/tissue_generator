@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Tissue Simulator is a Python package for generating 3D simulated biological tissue sections using random sphere packing algorithms. It supports network-based spatial analysis, graph-based cell type assignment via simulated annealing, and tissue replicate generation matching target spatial statistics.
+Tissue Generator is a Python package for generating 3D simulated biological tissue sections using random sphere packing algorithms. It supports network-based spatial analysis, graph-based cell type assignment via simulated annealing, and tissue replicate generation matching target spatial statistics.
 
 ## Development Commands
 
@@ -26,7 +26,7 @@ python verify_installation.py
 pytest tests/ -v
 
 # Run specific test files
-python tests/test_tissue_simulator.py
+python tests/test_tissue_generator.py
 python tests/test_slicing.py
 
 # Quick integration test
@@ -57,9 +57,9 @@ python examples/replicate_generation_example.py
 ### GUI Application
 ```bash
 # Launch interactive GUI
-python -m tissue_simulator.gui
+python -m tissue_generator.gui
 # OR
-tissue-simulator
+tissue-generator
 ```
 
 ### MCP Server (LLM Integration)
@@ -73,7 +73,7 @@ python test_mcp_client.py
 
 ## Code Architecture
 
-### Core Modules (tissue_simulator/)
+### Core Modules (tissue_generator/)
 
 **tissue.py** - Foundation classes
 - `Cell`: Represents individual cells with position, radius, type, boundary status
@@ -132,13 +132,13 @@ python test_mcp_client.py
 - `print_evaluation_report()`: Formatted output of evaluation results
 
 **gui.py** - Interactive application
-- `TissueSimulatorGUI`: PyQt5 main window with controls
+- `TissueGeneratorGUI`: PyQt5 main window with controls
 - `TissueViewer3D`: Matplotlib 3D visualization canvas
 - `PackingThread`: Background thread for non-blocking generation
 - Real-time statistics, JSON cell type configuration
 
 **mcp/server.py** - LLM integration
-- Exposes tissue simulator as Model Context Protocol (MCP) server
+- Exposes tissue generator as Model Context Protocol (MCP) server
 - Tools for: tissue creation, cell generation, slicing, analysis, replicates
 - Enables natural language control via LLMs (e.g., Claude Desktop)
 
@@ -251,7 +251,7 @@ Network Statistics (3 files):
 
 ## Testing Strategy
 
-**Unit Tests** (`tests/test_tissue_simulator.py`):
+**Unit Tests** (`tests/test_tissue_generator.py`):
 - Cell class: intersection, bounds checking
 - TissueSection: initialization, generation, statistics
 - SpherePacker: collision detection, packing algorithm
@@ -287,7 +287,7 @@ Network Statistics (3 files):
 ## Versioning and Releases
 
 The version string lives in **five** files: `CHANGELOG.md` (the source of
-truth), `pyproject.toml`, `tissue_simulator/__init__.py`, `CITATION.cff`
+truth), `pyproject.toml`, `tissue_generator/__init__.py`, `CITATION.cff`
 (`version` + `date-released`), and the BibTeX block in `README.md`
 (`version` + `year`). Four of them are imported by nothing, so they drift
 silently.

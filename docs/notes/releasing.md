@@ -12,7 +12,7 @@ cites the wrong version or `pip show` disagrees with `__version__`:
 |---|---|
 | `CHANGELOG.md` | `## [X.Y.Z] - YYYY-MM-DD` **(source of truth)** |
 | `pyproject.toml` | `version = "X.Y.Z"` |
-| `tissue_simulator/__init__.py` | `__version__ = "X.Y.Z"` |
+| `tissue_generator/__init__.py` | `__version__ = "X.Y.Z"` |
 | `CITATION.cff` | `version: X.Y.Z` and `date-released: "YYYY-MM-DD"` |
 | `README.md` | BibTeX `version = {X.Y.Z}` and `year = {YYYY}` |
 
@@ -67,7 +67,7 @@ version strings, packaging metadata, or citation metadata.
 
 ## Not on PyPI
 
-`tissue_simulator` is **not published to PyPI**, so there is no build/upload
+`tissue_generator` is **not published to PyPI**, so there is no build/upload
 step. Users install from source. If that ever changes, add
 `python -m build && twine upload dist/*` between the tag and the Zenodo check,
 and note that a published version number can never be reused — a botched

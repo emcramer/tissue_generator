@@ -1,11 +1,11 @@
 """
-Tests for tissue_simulator.power_analysis.
+Tests for tissue_generator.power_analysis.
 """
 
 import numpy as np
 import pytest
 
-from tissue_simulator.power_analysis import (
+from tissue_generator.power_analysis import (
     cohens_d,
     coefficient_of_variation,
     required_replicates,

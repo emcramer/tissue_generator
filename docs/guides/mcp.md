@@ -1,8 +1,8 @@
-# 🤖 Using Tissue Simulator with Large Language Models
+# 🤖 Using Tissue Generator with Large Language Models
 
 ## Quick Start
 
-The Tissue Simulator can be used as a tool by Large Language Models (LLMs) through the Model Context Protocol (MCP).
+The Tissue Generator can be used as a tool by Large Language Models (LLMs) through the Model Context Protocol (MCP).
 
 ### 1. Install MCP Support
 
@@ -19,9 +19,9 @@ Edit your Claude Desktop config file and add:
 ```json
 {
   "mcpServers": {
-    "tissue-simulator": {
+    "tissue-generator": {
       "command": "python",
-      "args": ["/Users/cramere/tissue_simulator/run_mcp_server.py"]
+      "args": ["/Users/cramere/tissue_generator/run_mcp_server.py"]
     }
   }
 }
@@ -29,7 +29,7 @@ Edit your Claude Desktop config file and add:
 
 ### 3. Restart Claude Desktop
 
-The tissue simulator tools will now be available!
+The tissue generator tools will now be available!
 
 ## Example Conversations
 
@@ -274,11 +274,11 @@ The LLM can interpret the results:
 
 - Full documentation: [MCP API reference](../api/mcp.md)
 - MCP Protocol: https://modelcontextprotocol.io/
-- Tissue Simulator: [README](https://github.com/emcramer/tissue_simulator/blob/main/README.md)
+- Tissue Generator: [README](https://github.com/emcramer/tissue_generator/blob/main/README.md)
 
 ## Examples Repository
 
-More example conversations and workflows: [examples/mcp_examples/](https://github.com/emcramer/tissue_simulator/tree/main/examples/mcp_examples)
+More example conversations and workflows: [examples/mcp_examples/](https://github.com/emcramer/tissue_generator/tree/main/examples/mcp_examples)
 
 ---
 

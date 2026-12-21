@@ -1,3 +1,3 @@
 # tissue_workflow
 
-::: tissue_simulator.tissue_workflow
+::: tissue_generator.tissue_workflow

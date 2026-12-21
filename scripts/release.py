@@ -5,7 +5,7 @@ The version number lives in five places. They drift silently, because nothing
 imports four of them:
 
     pyproject.toml            version = "X.Y.Z"          <- what pip installs
-    tissue_simulator/__init__ __version__ = "X.Y.Z"      <- what users see
+    tissue_generator/__init__ __version__ = "X.Y.Z"      <- what users see
     CITATION.cff              version / date-released    <- what GitHub cites
     README.md                 BibTeX version / year      <- what people paste
     CHANGELOG.md              ## [X.Y.Z] - YYYY-MM-DD    <- source of truth
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_URL = "https://github.com/emcramer/tissue_simulator"
+REPO_URL = "https://github.com/emcramer/tissue_generator"
 
 SEMVER = re.compile(r"^\d+\.\d+\.\d+([-+.][0-9A-Za-z.\-+]+)?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -50,7 +50,7 @@ CHANGELOG_HEADING = re.compile(r"^## \[(?P<v>[^\]]+)\] - (?P<d>\d{4}-\d{2}-\d{2}
 VERSION_SITES = [
     ("pyproject.toml", re.compile(r'^version = "(?P<v>[^"]+)"$', re.M), 'version = "{v}"'),
     (
-        "tissue_simulator/__init__.py",
+        "tissue_generator/__init__.py",
         re.compile(r'^__version__ = "(?P<v>[^"]+)"$', re.M),
         '__version__ = "{v}"',
     ),

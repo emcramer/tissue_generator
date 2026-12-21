@@ -5,8 +5,8 @@ import time
 import numpy as np
 import pytest
 
-from tissue_simulator.density import DensityModel
-from tissue_simulator.packing import SpherePacker
+from tissue_generator.density import DensityModel
+from tissue_generator.packing import SpherePacker
 
 SIZE = 300.0
 NULLS = 9

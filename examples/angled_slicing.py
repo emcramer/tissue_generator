@@ -2,7 +2,7 @@
 Angled slicing example: Create slices at various angles through the tissue.
 """
 
-from tissue_simulator import TissueSection, TissueSlicer
+from tissue_generator import TissueSection, TissueSlicer
 import numpy as np
 
 # Generate a 3D tissue

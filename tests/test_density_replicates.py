@@ -9,10 +9,10 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tissue_simulator import Cell, DensityModel, ReplicateGenerator, TissueSection
-from tissue_simulator.graph_coloring import GraphColorizer
-from tissue_simulator.packing import SpherePacker
-from tissue_simulator.replicate_generator import load_target_statistics_from_tissue
+from tissue_generator import Cell, DensityModel, ReplicateGenerator, TissueSection
+from tissue_generator.graph_coloring import GraphColorizer
+from tissue_generator.packing import SpherePacker
+from tissue_generator.replicate_generator import load_target_statistics_from_tissue
 
 SIZE = 200.0
 TYPES = ('CD8', 'Stroma', 'Tumor')
@@ -161,10 +161,10 @@ def test_mcp_setup_replicate_generator_density_layout(setup):
     import asyncio
     import json
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
 
     tissue, target, _, radii = setup
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.target_stats, server.network_mode, server.network_radius = target, "radius", 20.0
     args = {"height": SIZE, "width": SIZE, "thickness": 20,
             "cell_radii": {k: list(v) for k, v in radii.items()},
@@ -195,10 +195,10 @@ def test_mcp_setup_replicate_generator_strategy(setup):
     import asyncio
     import json
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
 
     tissue, target, _, radii = setup
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.target_stats, server.network_mode, server.network_radius = target, "radius", 20.0
     server.target_source_tissue = tissue
     args = {"height": SIZE, "width": SIZE, "thickness": 20,
@@ -297,13 +297,14 @@ def test_adaptive_mixed_radii_and_end_to_end_targets(adaptive_setup):
         med = np.median([c.radius for c in rep.cells if c.cell_type == t])
         assert abs(med - src[t]) < 0.5, (t, med, src[t])
     ks = stats.fidelity['size_ks_by_type']
-    assert all(v < 0.25 for k, v in ks.items() if k in ('Tumor', 'Stroma')), ks
+    # ~60 cells per type: the two-sample KS 1% critical value is about 0.3.
+    assert all(v < 0.3 for k, v in ks.items() if k in ('Tumor', 'Stroma')), ks
     assert stats.fidelity['n_components'] >= 1 and stats.fidelity['size_nll']['source'] is not None
     import json
     json.dumps(stats.to_dict(), default=float)
 
     # The colorizer receives finite multi-scale and size terms.
-    from tissue_simulator.spatial_analysis import SpatialNetworkAnalyzer
+    from tissue_generator.spatial_analysis import SpatialNetworkAnalyzer
     graph = SpatialNetworkAnalyzer().build_network_from_tissue(rep, mode="radius", radius=20.0)
     mean_deg = 2.0 * graph.number_of_edges() / graph.number_of_nodes()
     targets = gen._build_colorizer_targets(graph)
@@ -461,3 +462,64 @@ def test_nests_replicate_keeps_nest_purity():
     assert inside.sum() >= 20
     assert (types[inside] == 'B').mean() > NESTS_B_MIN
 
+
+
+# -- first-shell fidelity -----------------------------------------------------
+
+def _sparser_source(model, factor=5.0):
+    """Copy of ``model`` whose source claims ``factor`` x the mean degree."""
+    import copy
+    out = copy.deepcopy(model)
+    out.shell["summary"]["mean_degree"] *= factor
+    return out
+
+
+def _warnings_about_first_shell(fn, *args):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = _quiet(fn, *args)
+    return result, [w for w in caught if "first-shell" in str(w.message)]
+
+
+def test_adaptive_replicate_reports_first_shell(adaptive_setup):
+    gen = _adaptive_generator(adaptive_setup)
+    (_, stats), _ = _warnings_about_first_shell(gen.generate_single_replicate, 0)
+    block = stats.fidelity["first_shell"]
+    assert block == stats.packing_report["first_shell"]
+    assert block["same_window"] is True and block["factor"] == 1.5
+    assert stats.fidelity["anneal_budget"] > 0 and "anneal_steps" not in stats.fidelity
+    assert set(block["ratios"]) == {"mean_degree", "overlap_pairs_per_cell",
+                                    "median_radius", "area_fraction"}
+
+
+def test_adaptive_sparse_replicate_warns_but_legacy_does_not(setup, adaptive_setup):
+    gen = _adaptive_generator(adaptive_setup, packing_params={"refine_shell": False})
+    gen.density_model = _sparser_source(adaptive_setup[2])
+    (_, stats), caught = _warnings_about_first_shell(gen.generate_single_replicate, 0)
+    assert stats.packing_report["first_shell"]["ratios"]["mean_degree"] < 0.9
+    assert len(caught) == 1 and "mean degree" in str(caught[0].message)
+
+    legacy = _generator(setup)
+    legacy.density_model = _sparser_source(setup[2])
+    (_, stats), caught = _warnings_about_first_shell(legacy.generate_single_replicate, 0)
+    assert stats.packing_report["first_shell"]["ratios"]["mean_degree"] < 0.9
+    assert caught == [] and stats.fidelity is None
+
+
+def test_adaptive_anneal_schedule_uses_the_step_budget(setup):
+    _, target, model, radii = setup
+    def gen(**kw):
+        return ReplicateGenerator(target, (SIZE, SIZE, 1.0), radii, network_mode="radius",
+                                  network_radius=20.0, seed=11, method="graph_coloring",
+                                  density_model=model, **kw)
+    legacy = gen()
+    assert legacy._anneal_schedule(5000) == legacy.coloring_params
+    sched = gen(strategy="adaptive")._anneal_schedule(5000)
+    assert sched['max_iterations'] == 50000
+    # The final temperature is reached on the last step, not after ~1,400.
+    assert np.isclose(sched['initial_temp'] * sched['cooling_rate'] ** 50000, sched['final_temp'])
+    assert gen(strategy="adaptive")._anneal_schedule(100)['max_iterations'] == 20000
+    assert gen(strategy="adaptive", coloring_params={'max_iterations': 3000}
+               )._anneal_schedule(5000)['max_iterations'] == 3000
+    fixed = gen(strategy="adaptive", coloring_params=COLORING)
+    assert fixed._anneal_schedule(5000) == fixed.coloring_params

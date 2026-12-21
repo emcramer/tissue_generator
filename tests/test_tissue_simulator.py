@@ -1,13 +1,13 @@
 """
-Unit tests for tissue simulator package.
+Unit tests for tissue generator package.
 """
 
 import unittest
 import os
 import tempfile
 import numpy as np
-from tissue_simulator import TissueSection, Cell, SpherePacker
-from tissue_simulator.tissue import load_tissue_from_csv
+from tissue_generator import TissueSection, Cell, SpherePacker
+from tissue_generator.tissue import load_tissue_from_csv
 
 
 class TestCell(unittest.TestCase):

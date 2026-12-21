@@ -7,7 +7,7 @@ import tempfile
 
 import pytest
 import numpy as np
-from tissue_simulator import (
+from tissue_generator import (
     ReplicateGenerator,
     TargetStatistics,
     ReplicateStatistics,
@@ -304,23 +304,23 @@ def test_coordinate_loader_vs_interaction_table_loader():
 
 def test_new_exports_available():
     """Acceptance #4: the new convenience names are importable and exported."""
-    import tissue_simulator
-    from tissue_simulator import (
+    import tissue_generator
+    from tissue_generator import (
         load_tissue_from_csv as _lt,
         load_target_statistics_from_coordinates as _lc,
     )
     assert _lt is not None
     assert _lc is not None
-    assert "load_tissue_from_csv" in tissue_simulator.__all__
-    assert "load_target_statistics_from_coordinates" in tissue_simulator.__all__
+    assert "load_tissue_from_csv" in tissue_generator.__all__
+    assert "load_target_statistics_from_coordinates" in tissue_generator.__all__
 
 
 def test_mcp_server_integration():
     """Test that MCP server includes replicate generator tools."""
     try:
-        from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+        from tissue_generator.mcp.server import TissueGeneratorMCPServer
         
-        server = TissueSimulatorMCPServer()
+        server = TissueGeneratorMCPServer()
         
         # Verify new attributes exist in the server implementation
         assert hasattr(server, 'replicate_generator')

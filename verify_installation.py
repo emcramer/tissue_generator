@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Installation verification and test script for tissue_simulator package.
+Installation verification and test script for tissue_generator package.
 Run this after installation to verify everything works correctly.
 """
 
@@ -32,10 +32,10 @@ def test_imports():
         print("    Note: PyQt5 is only needed for GUI functionality")
     
     try:
-        from tissue_simulator import TissueSection, Cell, SpherePacker
-        print("  ✓ tissue_simulator package imported successfully")
+        from tissue_generator import TissueSection, Cell, SpherePacker
+        print("  ✓ tissue_generator package imported successfully")
     except ImportError as e:
-        print(f"  ✗ Failed to import tissue_simulator: {e}")
+        print(f"  ✗ Failed to import tissue_generator: {e}")
         return False
     
     return True
@@ -45,7 +45,7 @@ def test_basic_functionality():
     print("\nTesting basic functionality...")
     
     try:
-        from tissue_simulator import TissueSection
+        from tissue_generator import TissueSection
         
         # Create tissue
         tissue = TissueSection(
@@ -81,7 +81,7 @@ def test_multi_cell_type():
     print("\nTesting multiple cell types...")
     
     try:
-        from tissue_simulator import TissueSection
+        from tissue_generator import TissueSection
         
         tissue = TissueSection(
             height=150,
@@ -113,7 +113,7 @@ def test_export():
     print("\nTesting CSV export...")
     
     try:
-        from tissue_simulator import TissueSection
+        from tissue_generator import TissueSection
         import tempfile
         
         tissue = TissueSection(100, 100, 50, (5, 10))
@@ -154,7 +154,7 @@ def test_packing_algorithm():
     print("\nTesting SpherePacker...")
     
     try:
-        from tissue_simulator import SpherePacker
+        from tissue_generator import SpherePacker
         
         packer = SpherePacker(
             bounds=(100, 100, 50),
@@ -189,7 +189,7 @@ def test_packing_algorithm():
 def main():
     """Run all tests."""
     print("=" * 60)
-    print("Tissue Simulator Installation Verification")
+    print("Tissue Generator Installation Verification")
     print("=" * 60)
     
     results = []
@@ -219,7 +219,7 @@ def main():
     if passed == total:
         print("\n✓ All tests passed! Installation is working correctly.")
         print("\nYou can now:")
-        print("  1. Run the GUI: python -m tissue_simulator.gui")
+        print("  1. Run the GUI: python -m tissue_generator.gui")
         print("  2. Try examples: python examples/simple_example.py")
         print("  3. Read the quick start: cat docs/quickstart.md")
         return 0

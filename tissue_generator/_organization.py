@@ -6,7 +6,7 @@ express: layers (a tumor | margin | stroma sequence across the window) or
 center-to-periphery progressions (necrotic core, proliferating rim, ...).
 This module detects such a *trend* in cell density and/or cell-type
 composition along one spatial coordinate and summarizes it as profiles that
-:class:`~tissue_simulator.density.DensityModel` stores in its
+:class:`~tissue_generator.density.DensityModel` stores in its
 ``organization`` dictionary.
 
 Module layout (WP1 adds the estimation half; later work packages add the
@@ -679,4 +679,6 @@ def propose_layout(organization: Dict, theta0: float, rng: np.random.Generator, 
         if best is None or coverage > best[0]:
             best = (coverage, theta, intensity, composition)
     return best[2], best[3], {"theta": best[1], "proposals_tried": tried,
-                              "accepted": False, "fallback": "best_of_proposals"}
+                              "accepted": False, "fallback": "best_of_proposals",
+                              "best_coverage": float(best[0]),
+                              "failed": "coverage" if best[0] < MIN_COVERAGE else "composition"}

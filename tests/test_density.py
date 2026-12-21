@@ -1,5 +1,6 @@
-"""Tests for density-aware layouts in ``tissue_simulator.density``."""
+"""Tests for density-aware layouts in ``tissue_generator.density``."""
 
+import copy
 import json
 
 import numpy as np
@@ -7,8 +8,8 @@ from scipy import ndimage as ndi
 import pytest
 from scipy.stats import ks_2samp
 
-from tissue_simulator import Cell, TissueSection
-from tissue_simulator.density import (
+from tissue_generator import Cell, TissueSection
+from tissue_generator.density import (
     DensityModel,
     _assign_compartments,
     _band_index,
@@ -19,7 +20,7 @@ from tissue_simulator.density import (
     _sample_labels,
     pooled_patch_prior,
 )
-from tissue_simulator.packing import SpherePacker
+from tissue_generator.packing import SpherePacker
 
 SIZE = 300.0
 NESTS = np.array([[70.0, 70.0], [220.0, 80.0], [80.0, 225.0], [215.0, 220.0]])
@@ -490,6 +491,7 @@ def test_organized_layout_unsatisfied_on_narrow_window(layered_model):
         lay = layered_model.sample_layout(rng=0, width=60.0, height=60.0, max_proposals=1)
     assert lay.organization["accepted"] is False
     assert lay.organization["fallback"] == "best_of_proposals"
+    assert lay.organization["failed"] == "coverage" and lay.organization["best_coverage"] < 0.9
     assert "organization_unsatisfied" in lay.flags
     assert np.all(np.isfinite(lay.intensity))
 
@@ -798,7 +800,7 @@ def test_edge_touching_voids_do_not_bias_cell_counts():
 
 
 def test_degenerate_trend_null_accepts_on_bic_and_flags(monkeypatch, gradient_model):
-    from tissue_simulator import _organization
+    from tissue_generator import _organization
     assert gradient_model.organization["model"] != "none"
     x, y, r, t = _gradient_region()
     calls = []
@@ -922,3 +924,29 @@ def test_unit_free_voids_is_a_copy(glomeruli):
     free = glomeruli._unit_free_voids()
     assert json.dumps(glomeruli.voids, sort_keys=True, default=float) == before
     assert free.get("n_holes", 0) == 0 or free is not glomeruli.voids
+
+
+def test_shell_fitted_and_round_trips(nest_model, gradient_model):
+    for model in (nest_model[0], gradient_model):
+        shell = model.shell
+        assert {"edges", "pairs_per_cell", "g", "edge", "summary", "s_floor"} <= set(shell)
+        assert shell["s_floor"] == model.kappa
+        assert shell["summary"]["n_cells"] == model.n_cells
+        clone = DensityModel.from_dict(json.loads(json.dumps(model.to_dict())))
+        assert _dict_equal(clone.shell, shell)
+        assert model.sample_layout(rng=1).shell is model.shell
+        data = model.to_dict()
+        del data["shell"]
+        assert DensityModel.from_dict(data).shell == {}
+
+
+def test_model_without_shell_attribute_still_samples_and_packs(nest_model):
+    from tissue_generator.packing import InhomogeneousPacker
+    model = copy.deepcopy(nest_model[0])
+    del model.__dict__["shell"]  # what a model pickled before the field existed looks like
+    assert model.to_dict()["shell"] == {}
+    layout = model.sample_layout(rng=1)
+    assert layout.shell == {}
+    packer = InhomogeneousPacker((layout.height, layout.width, 1.0), layout, seed=1)
+    packer.pack()
+    assert packer.report.refinement is None and packer.report.first_shell is None

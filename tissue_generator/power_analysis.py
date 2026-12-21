@@ -2,13 +2,13 @@
 Power analysis utilities for ABM replicate planning.
 
 This module provides effect-size, coefficient-of-variation, and
-statistical-power tools used to demonstrate that tissue_simulator
+statistical-power tools used to demonstrate that tissue_generator
 initialization reduces inter-replicate variance, lowering the number
 of simulation replicates required to achieve a target power.
 
 The functions here are intended to compare endpoint distributions
 produced by different ABM initialization strategies (e.g., random
-placement versus tissue_simulator-driven placement) on identical
+placement versus tissue_generator-driven placement) on identical
 downstream models.
 """
 

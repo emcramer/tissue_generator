@@ -1,7 +1,7 @@
 # scripts/
 
 Helper scripts kept out of the importable package so they don't pollute
-`pip install tissue_simulator`.
+`pip install tissue_generator`.
 
 | Script | What it does |
 |---|---|

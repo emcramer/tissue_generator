@@ -12,13 +12,13 @@ from typing import Dict, List
 
 import numpy as np
 
-from tissue_simulator.physicell_reader import (
+from tissue_generator.physicell_reader import (
     PhysiCellReader,
     read_physicell_output,
     stats_to_target_statistics,
 )
-from tissue_simulator.replicate_generator import TargetStatistics
-from tissue_simulator.spatial_analysis import InteractionStatistics
+from tissue_generator.replicate_generator import TargetStatistics
+from tissue_generator.spatial_analysis import InteractionStatistics
 
 
 def _make_physicell_cells_matrix(n_cells: int,

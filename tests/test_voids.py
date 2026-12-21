@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from tissue_simulator import SpherePacker
-from tissue_simulator._voids import infer_voids, place_voids, summarize_components
+from tissue_generator import SpherePacker
+from tissue_generator._voids import infer_voids, place_voids, summarize_components
 
 STEP = 4.0
 

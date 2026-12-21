@@ -2,7 +2,7 @@
 Simple example: Generate a basic tissue section with uniform cell sizes.
 """
 
-from tissue_simulator import TissueSection
+from tissue_generator import TissueSection
 
 # Create a tissue section with uniform cell sizes
 tissue = TissueSection(

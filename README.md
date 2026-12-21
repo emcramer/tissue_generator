@@ -1,13 +1,13 @@
-# 🧬 Tissue Simulator
+# 🧬 Tissue Generator
 
 A comprehensive Python package for generating 3D simulated biological tissue sections using random sphere packing algorithms.
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-emcramer.github.io%2Ftissue__simulator-blue)](https://emcramer.github.io/tissue_simulator/)
+[![Docs](https://img.shields.io/badge/docs-emcramer.github.io%2Ftissue__simulator-blue)](https://emcramer.github.io/tissue_generator/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17465675.svg)](https://doi.org/10.5281/zenodo.17465675)
 
-<!-- get github_id at https://api.github.com/repos/emcramer/tissue_simulator}, but need to wait to make the repo public. use to replace doi button above. -->
+<!-- get github_id at https://api.github.com/repos/emcramer/tissue_generator}, but need to wait to make the repo public. use to replace doi button above. -->
 <!--[![DOI](https://zenodo.org/badge/{github_id}.svg)](https://zenodo.org/badge/latestdoi/{github_id})-->
 
 ## ✨ Features
@@ -21,14 +21,14 @@ A comprehensive Python package for generating 3D simulated biological tissue sec
 - **🧪 Boundary Cell Support**: Handle cells that extend beyond tissue section boundaries
 - **⚡ Performance Optimized**: Efficient algorithms for generating large-scale cell layouts
 
-Full documentation, guides, and API reference: [https://emcramer.github.io/tissue_simulator/](https://emcramer.github.io/tissue_simulator/)
+Full documentation, guides, and API reference: [https://emcramer.github.io/tissue_generator/](https://emcramer.github.io/tissue_generator/)
 
 ## 📦 Installation
 
 ### Quick Install
 
 ```bash
-cd tissue_simulator
+cd tissue_generator
 pip install -e .
 ```
 
@@ -55,19 +55,19 @@ python verify_installation.py
 Launch the interactive interface:
 
 ```bash
-python -m tissue_simulator.gui
+python -m tissue_generator.gui
 ```
 
 Or:
 
 ```bash
-tissue-simulator
+tissue-generator
 ```
 
 ### Python API
 
 ```python
-from tissue_simulator import TissueSection
+from tissue_generator import TissueSection
 
 # Create tissue with uniform cell sizes
 tissue = TissueSection(
@@ -111,7 +111,7 @@ tissue.generate_cells(max_attempts=2000)
 tissue.visualize()
 
 # Extract a 2D slice
-from tissue_simulator import TissueSlicer
+from tissue_generator import TissueSlicer
 slicer = TissueSlicer(tissue)
 slicer.slice_plane(z_position=50)  # Horizontal slice at z=50
 slicer.visualize_slice_2d()        # View 2D cross-section
@@ -120,11 +120,11 @@ slicer.export_slice_csv('slice_data.csv')  # Export slice data
 
 ## 📚 Documentation
 
-**Documentation site:** <https://emcramer.github.io/tissue_simulator/> (auto-deployed; per-version archives via the navbar switcher).
+**Documentation site:** <https://emcramer.github.io/tissue_generator/> (auto-deployed; per-version archives via the navbar switcher).
 
-**Code-driven tour:** <https://emcramer.github.io/tissue_simulator/latest/slides/tour.html> — a scrolling, end-to-end tour (code + matplotlib output side by side), rendered from `docs/slides/tour.py` (Marimo) on every release.
+**Code-driven tour:** <https://emcramer.github.io/tissue_generator/latest/slides/tour.html> — a scrolling, end-to-end tour (code + matplotlib output side by side), rendered from `docs/slides/tour.py` (Marimo) on every release.
 
-**Community wiki:** <https://github.com/emcramer/tissue_simulator/wiki> — FAQ, troubleshooting, roadmap (community-editable).
+**Community wiki:** <https://github.com/emcramer/tissue_generator/wiki> — FAQ, troubleshooting, roadmap (community-editable).
 
 - **[Quick Start Guide](docs/quickstart.md)**: Get up and running in minutes
 - **[Core API](docs/api/core.md)**: TissueSection, Cell, SpherePacker reference
@@ -234,7 +234,7 @@ Assign cell types to tissues based on target spatial interaction patterns using 
 1. Generate 3D tissue → 2. Extract 2D slice → 3. Build network graph → 4. Assign cell types → 5. Visualize → 6. Export → 7. Evaluate
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker, quick_workflow
+from tissue_generator import TissueSection, SpherePacker, quick_workflow
 
 # Create tissue
 tissue = TissueSection(height=300, width=300, thickness=80)
@@ -260,7 +260,7 @@ target_stats = {
 }
 
 # Run complete workflow
-from tissue_simulator import TissueNetworkWorkflow
+from tissue_generator import TissueNetworkWorkflow
 workflow = TissueNetworkWorkflow()
 evaluation = workflow.run_complete_workflow(
     tissue=tissue,
@@ -308,7 +308,7 @@ print(f"Cosine Similarity: {evaluation['cosine_similarity']:.4f}")  # Higher is 
 ### Example Usage
 
 ```python
-from tissue_simulator import TissueSection, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, SpatialNetworkAnalyzer
 
 # Generate tissue
 tissue = TissueSection(400, 400, 100, cell_radii={'epithelial': (6, 10)})
@@ -346,7 +346,7 @@ Generate multiple tissue samples matching specific spatial interaction patterns:
 ### Example Usage
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     load_target_statistics_from_tissue,
     ReplicateGenerator
@@ -382,7 +382,7 @@ generator.export_replicate_tissues(replicates, "output/tissues")
 ### Load from CSV
 
 ```python
-from tissue_simulator import load_target_statistics_from_csv
+from tissue_generator import load_target_statistics_from_csv
 
 # Load target statistics from CSV file
 target_stats = load_target_statistics_from_csv("statistics.csv")
@@ -400,7 +400,7 @@ replicates = generator.generate_replicates(num_replicates=10)
 ### Density-Aware Replicates of a Real Region
 
 ```python
-from tissue_simulator import ReplicateGenerator
+from tissue_generator import ReplicateGenerator
 
 # Fits target statistics and a density model from one coordinate CSV; each
 # replicate gets a new arrangement of the region's dense and sparse compartments.
@@ -422,7 +422,7 @@ reproduces the pre-0.1.18 graph.
 
 ## 🤖 LLM Integration (MCP)
 
-The Tissue Simulator can be used as a tool by Large Language Models through the Model Context Protocol (MCP).
+The Tissue Generator can be used as a tool by Large Language Models through the Model Context Protocol (MCP).
 
 ### Quick Setup
 
@@ -434,9 +434,9 @@ pip install mcp
 # Edit: ~/Library/Application Support/Claude/claude_desktop_config.json
 {
   "mcpServers": {
-    "tissue-simulator": {
+    "tissue-generator": {
       "command": "python",
-      "args": ["/Users/cramere/tissue_simulator/run_mcp_server.py"]
+      "args": ["/Users/cramere/tissue_generator/run_mcp_server.py"]
     }
   }
 }
@@ -493,7 +493,7 @@ Run the test suite:
 
 ```bash
 cd tests
-python test_tissue_simulator.py
+python test_tissue_generator.py
 ```
 
 Or with pytest:
@@ -535,19 +535,19 @@ Fields:
 
 ## 📚 Citation
 
-If you use `tissue_simulator` in your research, please cite it. GitHub's
+If you use `tissue_generator` in your research, please cite it. GitHub's
 "Cite this repository" button (top right of the repo page) generates APA and
 BibTeX from [CITATION.cff](CITATION.cff). BibTeX:
 
 ```bibtex
-@software{cramer_tissue_simulator,
+@software{cramer_tissue_generator,
   author    = {Cramer, Eric},
-  title     = {Tissue Simulator: 3D simulated biological tissue section
+  title     = {Tissue Generator: 3D simulated biological tissue section
                generator with network-based spatial analysis},
   year      = {2026},
   version   = {0.1.18},
   doi       = {10.5281/zenodo.17465675},
-  url       = {https://github.com/emcramer/tissue_simulator}
+  url       = {https://github.com/emcramer/tissue_generator}
 }
 ```
 

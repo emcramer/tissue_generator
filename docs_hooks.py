@@ -1,9 +1,9 @@
-"""MkDocs hooks for the tissue_simulator docs site.
+"""MkDocs hooks for the tissue_generator docs site.
 
 Silences griffe "No type or annotation for parameter ..." warnings emitted
 when mkdocstrings introspects a handful of older callbacks in the
-tissue_simulator source tree. The docs-site scaffolding is not allowed to
-modify the tissue_simulator source, so we filter these specific log records
+tissue_generator source tree. The docs-site scaffolding is not allowed to
+modify the tissue_generator source, so we filter these specific log records
 at the griffe logger level instead. Real regressions (broken cross-refs,
 missing pages, etc.) still surface through mkdocs --strict.
 """

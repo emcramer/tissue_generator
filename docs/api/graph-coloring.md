@@ -2,7 +2,7 @@
 
 ## Overview
 
-The tissue simulator now includes powerful graph-based cell type assignment capabilities using simulated annealing. This integration allows you to:
+The tissue generator now includes powerful graph-based cell type assignment capabilities using simulated annealing. This integration allows you to:
 
 1. Generate 3D tissue structures
 2. Extract 2D slices
@@ -47,7 +47,7 @@ use the two-stage `TissueWorkflow` path.
 ## Quick Start
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection, 
     SpherePacker,
     quick_workflow
@@ -73,7 +73,7 @@ workflow = quick_workflow(
 ### 1. Create a 3D Tissue
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker
+from tissue_generator import TissueSection, SpherePacker
 
 # Define tissue dimensions
 tissue = TissueSection(
@@ -140,7 +140,7 @@ Create a CSV file with columns like:
 - `edges_cancer-cancer`, `edges_cancer-immune`, etc.
 
 ```python
-from tissue_simulator import load_graph_stats_csv
+from tissue_generator import load_graph_stats_csv
 
 target_stats = load_graph_stats_csv(
     "target_statistics.csv",
@@ -151,7 +151,7 @@ target_stats = load_graph_stats_csv(
 ### 3. Run the Workflow
 
 ```python
-from tissue_simulator import TissueNetworkWorkflow
+from tissue_generator import TissueNetworkWorkflow
 
 # Create workflow manager
 workflow = TissueNetworkWorkflow()
@@ -208,7 +208,7 @@ workflow.export_statistics_csv("statistics.csv")
 For more control, you can run each step manually:
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSlicer,
     SpatialNetworkAnalyzer,
     GraphColorizer,
@@ -242,7 +242,7 @@ for i, slice_cell in enumerate(slicer.slice_cells):
     slice_cell.cell_type = cell_type_assignment[i]
 
 # 5. Evaluate
-from tissue_simulator import calculate_graph_statistics
+from tissue_generator import calculate_graph_statistics
 final_stats = calculate_graph_statistics(
     graph, 
     cell_type_assignment, 
@@ -300,7 +300,7 @@ top-level `quick_workflow(..., seed=N)` all forward it to the underlying
 `initial_coloring=` to `GraphColorizer.colorize` for warm-starting.
 
 ```python
-from tissue_simulator import GraphColorizer
+from tissue_generator import GraphColorizer
 
 # Two colorizers with the same seed and identical inputs produce
 # bit-identical assignments.
@@ -340,7 +340,7 @@ assert a1 == a2  # identical dicts
   always paying for it.
 - `return_history=True` returns `(coloring, cost_history)` where
   `cost_history` is the per-iteration `best_cost` series — feed it to
-  `tissue_simulator.convergence.find_convergence_time` to quantify when the run
+  `tissue_generator.convergence.find_convergence_time` to quantify when the run
   converged. Defaults (`patience=None`, `return_history=False`) leave behavior
   and the return type unchanged.
 
@@ -453,7 +453,7 @@ The workflow generates several output files:
 
 ```python
 # Extract statistics from a reference tissue
-from tissue_simulator import calculate_graph_statistics
+from tissue_generator import calculate_graph_statistics
 
 reference_graph = analyzer.build_network_from_slice(reference_slicer)
 reference_coloring = {i: cell.cell_type for i, cell in enumerate(reference_slicer.slice_cells)}
@@ -463,7 +463,7 @@ target_stats = calculate_graph_statistics(reference_graph, reference_coloring, c
 ### Batch Processing Multiple Slices
 
 ```python
-from tissue_simulator import create_standard_slices
+from tissue_generator import create_standard_slices
 
 # Create multiple slices
 slicers = create_standard_slices(tissue, num_slices=5)
@@ -524,9 +524,9 @@ v0.1.12.
 
 For more information, see:
 - `examples/complete_workflow_example.py`: Complete working example
-- `tissue_simulator/tissue_workflow.py`: Workflow implementation
-- `tissue_simulator/graph_coloring.py`: Graph coloring algorithm
-- `tissue_simulator/evaluation.py`: Evaluation metrics
+- `tissue_generator/tissue_workflow.py`: Workflow implementation
+- `tissue_generator/graph_coloring.py`: Graph coloring algorithm
+- `tissue_generator/evaluation.py`: Evaluation metrics
 
 ## Citation
 

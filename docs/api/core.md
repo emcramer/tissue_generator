@@ -265,12 +265,12 @@ original exhaustive check.
 
 ### `DensityModel`
 
-`tissue_simulator.density.DensityModel` describes where a source region is
+`tissue_generator.density.DensityModel` describes where a source region is
 dense or sparse and which cell types dominate where, and samples a `Layout`
 (target density, composition and compartment maps) for each replicate.
 
 ```python
-from tissue_simulator import DensityModel, TissueSection
+from tissue_generator import DensityModel, TissueSection
 
 model = DensityModel.fit(x, y, radius, cell_type, bounds=(0, 0, 400, 400), seed=0)
 layout = model.sample_layout(rng=1, layout="resample")   # or layout="copy"
@@ -319,7 +319,7 @@ the final overlap fraction, plus `radius_assignment` and `refinement`
 ### `load_tissue_from_csv`
 
 ```python
-from tissue_simulator import load_tissue_from_csv
+from tissue_generator import load_tissue_from_csv
 
 tissue = load_tissue_from_csv("cells.csv")
 ```
@@ -353,7 +353,7 @@ in [`replicate-generation.md`](replicate-generation.md).
 ### Direct `SpherePacker` usage
 
 ```python
-from tissue_simulator import SpherePacker
+from tissue_generator import SpherePacker
 
 packer = SpherePacker(
     bounds=(500, 500, 100),
@@ -381,7 +381,7 @@ print(f"Mean nearest-neighbor distance: {distances.min(axis=1).mean():.2f} um")
 
 ```python
 import numpy as np
-from tissue_simulator import TissueSection
+from tissue_generator import TissueSection
 
 sections = []
 for i in range(10):
@@ -412,11 +412,11 @@ your own loop.
   reading ABM snapshots back in.
 - [`convergence.md`](convergence.md) - ADF, Mann-Kendall, rolling CV,
   `find_convergence_time`, `MultiMetricConvergence`
-  (`tissue_simulator.convergence`; module-level docstrings until a
+  (`tissue_generator.convergence`; module-level docstrings until a
   dedicated page lands).
 - [`power-analysis.md`](power-analysis.md) - Cohen's d, required
   replicates, power curves
-  (`tissue_simulator.power_analysis`; module-level docstrings until a
+  (`tissue_generator.power_analysis`; module-level docstrings until a
   dedicated page lands).
 - [Changelog](../changelog.md) - release notes, including
   the v0.1.2 `seed=` introduction.

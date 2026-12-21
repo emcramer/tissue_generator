@@ -411,7 +411,7 @@ class PackingReport:
 
 class InhomogeneousPacker:
     """
-    Pack cells so that local density follows a :class:`~tissue_simulator.density.Layout`.
+    Pack cells so that local density follows a :class:`~tissue_generator.density.Layout`.
 
     1. The window is split into square bins; each bin's quota is proportional
        to the layout intensity it covers (largest-remainder rounding).

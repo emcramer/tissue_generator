@@ -1,7 +1,7 @@
-"""Tests for tissue_simulator._persistence (deterministic, small grids)."""
+"""Tests for tissue_generator._persistence (deterministic, small grids)."""
 import numpy as np
 
-from tissue_simulator._persistence import (
+from tissue_generator._persistence import (
     barcode_summary, persistence_distance, superlevel_h0, superlevel_h1)
 
 N = 61

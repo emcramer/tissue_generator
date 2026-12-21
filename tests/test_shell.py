@@ -1,9 +1,9 @@
-"""Tests for the first-shell spacing measures (tissue_simulator._shell)."""
+"""Tests for the first-shell spacing measures (tissue_generator._shell)."""
 
 import numpy as np
 from scipy.spatial import Voronoi
 
-from tissue_simulator import _shell
+from tissue_generator import _shell
 
 
 def _hex_lattice(a=10.0, nx=20, ny=20):

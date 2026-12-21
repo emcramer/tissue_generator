@@ -14,12 +14,12 @@ def __():
 def __(mo):
     mo.md(
         r"""
-        # tissue_simulator: an end-to-end tour
+        # tissue_generator: an end-to-end tour
 
         3D simulated biological tissue sections with network-based spatial analysis
         and ABM-initialization workflows.
 
-        [Docs](https://emcramer.github.io/tissue_simulator/) · [Source](https://github.com/emcramer/tissue_simulator) · [Wiki](https://github.com/emcramer/tissue_simulator/wiki)
+        [Docs](https://emcramer.github.io/tissue_generator/) · [Source](https://github.com/emcramer/tissue_generator) · [Wiki](https://github.com/emcramer/tissue_generator/wiki)
         """
     )
     return
@@ -72,8 +72,8 @@ def __():
     plt.rcParams["savefig.dpi"] = 100
     plt.rcParams["savefig.bbox"] = "tight"
 
-    import tissue_simulator
-    print("tissue_simulator", tissue_simulator.__version__)
+    import tissue_generator
+    print("tissue_generator", tissue_generator.__version__)
     return (plt,)
 
 
@@ -91,7 +91,7 @@ def __(mo):
 
 @app.cell
 def __(plt):
-    from tissue_simulator import TissueSection
+    from tissue_generator import TissueSection
 
     tissue = TissueSection(height=150, width=150, thickness=40, cell_radii=(5, 9), seed=2026)
     n = tissue.generate_cells(max_attempts=500)
@@ -140,7 +140,7 @@ def __(mo):
 
 @app.cell
 def __(multi, plt):
-    from tissue_simulator import TissueSlicer
+    from tissue_generator import TissueSlicer
 
     slicer = TissueSlicer(multi)
     slicer.slice_plane(z_position=20)
@@ -185,7 +185,7 @@ def __(mo):
 
 @app.cell
 def __(multi, plt):
-    from tissue_simulator import SpatialNetworkAnalyzer
+    from tissue_generator import SpatialNetworkAnalyzer
 
     analyzer = SpatialNetworkAnalyzer()
     analyzer.build_network_from_tissue(multi, mode="radius", radius=18.0)
@@ -235,7 +235,7 @@ def __(mo):
 
 @app.cell
 def __(multi, plt):
-    from tissue_simulator import ReplicateGenerator, load_target_statistics_from_tissue
+    from tissue_generator import ReplicateGenerator, load_target_statistics_from_tissue
 
     target_stats = load_target_statistics_from_tissue(multi, network_mode="radius", network_radius=18.0)
     gen = ReplicateGenerator(
@@ -277,8 +277,8 @@ def __(mo):
 @app.cell
 def __(plt):
     import networkx as nx
-    from tissue_simulator import GraphColorizer
-    from tissue_simulator.graph_coloring import visualize_colored_graph
+    from tissue_generator import GraphColorizer
+    from tissue_generator.graph_coloring import visualize_colored_graph
 
     # Small synthetic graph for the demo — quick and visually clean.
     G = nx.connected_watts_strogatz_graph(40, 4, 0.2, seed=7)
@@ -352,10 +352,10 @@ def __(mo):
         r"""
         ## Where next
 
-        - 📚 **Docs site:** <https://emcramer.github.io/tissue_simulator/>
-        - 🛠️ **Source / issues:** <https://github.com/emcramer/tissue_simulator>
-        - 🤖 **MCP guide:** <https://emcramer.github.io/tissue_simulator/latest/guides/mcp/>
-        - 💬 **Wiki (FAQ / Troubleshooting / Roadmap):** <https://github.com/emcramer/tissue_simulator/wiki>
+        - 📚 **Docs site:** <https://emcramer.github.io/tissue_generator/>
+        - 🛠️ **Source / issues:** <https://github.com/emcramer/tissue_generator>
+        - 🤖 **MCP guide:** <https://emcramer.github.io/tissue_generator/latest/guides/mcp/>
+        - 💬 **Wiki (FAQ / Troubleshooting / Roadmap):** <https://github.com/emcramer/tissue_generator/wiki>
 
         Thanks — bug reports + feature ideas welcome on the issue tracker.
         """

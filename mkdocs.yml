@@ -1,8 +1,8 @@
-site_name: Tissue Simulator
+site_name: Tissue Generator
 site_description: 3D simulated biological tissue section generator with network-based spatial analysis and ABM-initialization workflows
-site_url: https://emcramer.github.io/tissue_simulator/
-repo_url: https://github.com/emcramer/tissue_simulator
-repo_name: emcramer/tissue_simulator
+site_url: https://emcramer.github.io/tissue_generator/
+repo_url: https://github.com/emcramer/tissue_generator
+repo_name: emcramer/tissue_generator
 edit_uri: edit/main/docs/
 
 theme:
@@ -103,7 +103,7 @@ extra:
     default: latest
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/emcramer/tissue_simulator
+      link: https://github.com/emcramer/tissue_generator
 
 nav:
   - Home: index.md

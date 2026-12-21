@@ -2,7 +2,7 @@
 Tests for the MCP server tools, focusing on the two coordinate-CSV tools:
 ``load_tissue_from_csv`` and ``load_target_statistics_from_coordinates``.
 
-These tests instantiate ``TissueSimulatorMCPServer`` directly (the ``mcp``
+These tests instantiate ``TissueGeneratorMCPServer`` directly (the ``mcp``
 package must be installed) and call the async ``_handle_*`` methods.
 """
 
@@ -18,9 +18,9 @@ import pytest
 # Skip the whole module if mcp isn't importable (defensive; it is installed).
 mcp = pytest.importorskip("mcp")
 
-from tissue_simulator import TissueSection
-from tissue_simulator.mcp.server import TissueSimulatorMCPServer
-from tissue_simulator.slicing import TissueSlicer
+from tissue_generator import TissueSection
+from tissue_generator.mcp.server import TissueGeneratorMCPServer
+from tissue_generator.slicing import TissueSlicer
 
 
 def _call(coro):
@@ -43,7 +43,7 @@ def _make_tissue_csv(path):
 
 def test_tools_registered():
     """Both new tools must be registered and have backing handlers."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
 
     # Both handler methods must exist.
     assert hasattr(server, "_handle_load_tissue_from_csv")
@@ -76,7 +76,7 @@ def test_tools_registered():
 
 def test_load_tissue_from_csv_roundtrip():
     """Export a tissue then load it back via the MCP handler."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     fd, path = tempfile.mkstemp(suffix=".csv")
     os.close(fd)
     try:
@@ -100,14 +100,14 @@ def test_load_tissue_from_csv_roundtrip():
 
 def test_load_tissue_missing_filepath():
     """Missing filepath must produce an error JSON."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     result = _result_json(_call(server._handle_load_tissue_from_csv({})))
     assert "error" in result
 
 
 def test_load_target_statistics_from_coordinates_full():
     """Coordinate stats must populate proportions, density, and side effects."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     fd, path = tempfile.mkstemp(suffix=".csv")
     os.close(fd)
     try:
@@ -145,7 +145,7 @@ def test_assign_cell_types_handler_with_seed():
 
     1. Build a small packed tissue and set it as ``server.current_tissue``.
     2. Write a graph-coloring-format CSV (the exact shape that
-       ``tissue_simulator.graph_coloring.load_target_statistics_from_csv``
+       ``tissue_generator.graph_coloring.load_target_statistics_from_csv``
        reads — ``nodes_<color>`` + ``edges_<c1>-<c2>`` columns).
     3. Call ``_handle_assign_cell_types`` with an explicit ``seed`` and
        custom annealing/network args.
@@ -155,7 +155,7 @@ def test_assign_cell_types_handler_with_seed():
     5. Assert the side-effect: ``server.cell_type_assignment`` is populated
        as a dict of the same length.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
 
     # 1. Build a small packed tissue with three cell types so the slice
     #    yields >5 nodes for the coloring step.
@@ -232,7 +232,7 @@ def test_coordinates_vs_interaction_table_distinct():
     Coordinate path populates proportions/density; the interaction-table path
     (load_target_statistics with csv_filepath) leaves them None.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
 
     # Tiny interaction-table CSV (precomputed stats, not coordinates).
     fd, table_path = tempfile.mkstemp(suffix=".csv")
@@ -267,7 +267,7 @@ def _build_sliced_server():
     Returns the server, the underlying tissue, and the slicer so callers can
     make per-cell assertions against ``server.current_slicer.slice_cells``.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     tissue = TissueSection(
         120, 120, 40,
         {'cancer': (5, 8), 'immune': (6, 9), 'stroma': (5, 7)},
@@ -286,7 +286,7 @@ def _build_sliced_server():
 
 def test_export_tissue_to_physicell():
     """Tissue PhysiCell export writes a header-prefixed modern CSV."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     tissue = TissueSection(
         120, 120, 40,
         {'a': (5, 8), 'b': (6, 10)},
@@ -383,7 +383,7 @@ def test_export_slice_to_physicell_3d():
 
 def test_export_slice_to_physicell_no_slicer_errors():
     """Calling the slice export with no slicer must return an error JSON."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     assert server.current_slicer is None
 
     result = _result_json(
@@ -427,7 +427,7 @@ def _write_three_color_stats_csv(path):
 
 def test_assign_cell_types_tool_schema_has_warm_start():
     """The assign_cell_types tool schema must expose warm_start."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
 
     list_tools_handler = None
     handlers = getattr(server.server, "request_handlers", None)
@@ -462,7 +462,7 @@ def test_assign_cell_types_warm_start_applied_on_second_run():
     call slices the same tissue at the same z (identical node ids), so the
     stored assignment's key set matches the new graph and warm-start applies.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.current_tissue = _make_three_type_tissue()
 
     fd, csv_path = tempfile.mkstemp(suffix=".csv")
@@ -517,7 +517,7 @@ def test_assign_cell_types_warm_start_ignored_on_node_set_mismatch():
     ignored ("otherwise it is ignored"). This pins the
     ``set(prior.keys()) == set(graph.nodes())`` guard branch.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.current_tissue = _make_three_type_tissue()
 
     fd, csv_path = tempfile.mkstemp(suffix=".csv")
@@ -571,7 +571,7 @@ def test_assign_cell_types_warm_start_ignored_on_node_set_mismatch():
 
 def test_assign_cell_types_warm_start_ignored_without_prior():
     """warm_start=True on a first run (no prior assignment) is ignored."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.current_tissue = _make_three_type_tissue()
     # No assignment has been made yet (attribute may be unset or None).
     assert getattr(server, "cell_type_assignment", None) is None
@@ -608,7 +608,7 @@ def test_assign_cell_types_warm_start_ignored_without_prior():
 
 def test_generate_colored_replicates_tool_schema():
     """The generate_colored_replicates tool schema exposes the key params."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     handlers = getattr(server.server, "request_handlers", None)
     if not handlers:
         pytest.skip("Could not access MCP request handlers to inspect schema.")
@@ -642,7 +642,7 @@ def test_generate_colored_replicates_cold_diverse_warm_collapses():
     mean pairwise diversity is > 0; warm_start chains every replicate from the
     first, driving diversity to exactly 0.
     """
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.current_tissue = _make_three_type_tissue()
 
     fd, csv_path = tempfile.mkstemp(suffix=".csv")
@@ -683,7 +683,7 @@ def test_generate_colored_replicates_seed_reproducible():
         colors = _write_three_color_stats_csv(csv_path)
 
         def _run():
-            server = TissueSimulatorMCPServer()
+            server = TissueGeneratorMCPServer()
             server.current_tissue = _make_three_type_tissue()
             return _result_json(_call(server._handle_generate_colored_replicates({
                 "target_statistics_csv": csv_path,
@@ -715,7 +715,7 @@ def test_generate_replicates_summary_carries_first_shell_ratios():
     block = {"ratios": {"mean_degree": 0.987654, "overlap_pairs_per_cell": 1.0123456,
                         "median_radius": 1.0, "area_fraction": 0.99}, "same_window": True}
     reps = [(None, stats(0, block)), (None, stats(1, None))]
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.replicate_generator = SimpleNamespace(generate_replicates=lambda **kw: reps)
     result = _result_json(_call(server._handle_generate_replicates({"num_replicates": 2})))
     first, second = result["replicates"]

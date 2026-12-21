@@ -7,7 +7,7 @@ import numpy as np
 import tempfile
 import os
 
-from tissue_simulator import TissueSection, TissueSlicer, SliceCell, create_standard_slices
+from tissue_generator import TissueSection, TissueSlicer, SliceCell, create_standard_slices
 
 
 class TestTissueSlicer(unittest.TestCase):
@@ -261,7 +261,7 @@ class TestSlicingGeometry(unittest.TestCase):
         tissue = TissueSection(100, 100, 100, (10, 10))
         
         # Add a cell at known position
-        from tissue_simulator.tissue import Cell
+        from tissue_generator.tissue import Cell
         cell = Cell(center=(50, 50, 50), radius=10, cell_type='test')
         tissue.cells = [cell]
         
@@ -290,7 +290,7 @@ class TestSlicingGeometry(unittest.TestCase):
         """Test intersection radius when plane doesn't pass through center."""
         tissue = TissueSection(100, 100, 100, (10, 10))
         
-        from tissue_simulator.tissue import Cell
+        from tissue_generator.tissue import Cell
         cell = Cell(center=(50, 50, 50), radius=10, cell_type='test')
         tissue.cells = [cell]
         
@@ -320,7 +320,7 @@ class TestSlicingGeometry(unittest.TestCase):
         """Test intersection at edge of sphere."""
         tissue = TissueSection(100, 100, 100, (10, 10))
         
-        from tissue_simulator.tissue import Cell
+        from tissue_generator.tissue import Cell
         cell = Cell(center=(50, 50, 50), radius=10, cell_type='test')
         tissue.cells = [cell]
         
@@ -345,7 +345,7 @@ class TestSlicingGeometry(unittest.TestCase):
         """Test that cell outside slice plane is not captured."""
         tissue = TissueSection(100, 100, 100, (10, 10))
         
-        from tissue_simulator.tissue import Cell
+        from tissue_generator.tissue import Cell
         cell = Cell(center=(50, 50, 50), radius=10, cell_type='test')
         tissue.cells = [cell]
         

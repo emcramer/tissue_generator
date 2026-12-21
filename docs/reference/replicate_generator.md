@@ -1,3 +1,3 @@
 # replicate_generator
 
-::: tissue_simulator.replicate_generator
+::: tissue_generator.replicate_generator

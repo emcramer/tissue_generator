@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tissue Simulator MCP Server Entry Point
+Tissue Generator MCP Server Entry Point
 
 Run this script to start the MCP server:
     python run_mcp_server.py
@@ -12,7 +12,7 @@ Or make it executable and run directly:
 
 import sys
 import asyncio
-from tissue_simulator.mcp import main
+from tissue_generator.mcp import main
 
 if __name__ == "__main__":
     try:

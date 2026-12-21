@@ -143,8 +143,8 @@ class TissueViewer3D(FigureCanvas):
             self.plot_tissue(self.tissue)
 
 
-class TissueSimulatorGUI(QMainWindow):
-    """Main GUI window for tissue simulator."""
+class TissueGeneratorGUI(QMainWindow):
+    """Main GUI window for tissue generator."""
     
     def __init__(self):
         super().__init__()
@@ -173,7 +173,7 @@ class TissueSimulatorGUI(QMainWindow):
         
     def init_ui(self):
         """Initialize user interface."""
-        self.setWindowTitle('3D Tissue Simulator')
+        self.setWindowTitle('3D Tissue Generator')
         self.setGeometry(100, 100, 1400, 900)
         
         # Create central widget and main layout
@@ -587,12 +587,16 @@ class TissueSimulatorGUI(QMainWindow):
                 )
 
 
+# Deprecated alias for the pre-rename class name.
+TissueSimulatorGUI = TissueGeneratorGUI
+
+
 def main():
     """Launch the GUI application."""
     app = QApplication(sys.argv)
     app.setStyle('Fusion')  # Modern look
     
-    window = TissueSimulatorGUI()
+    window = TissueGeneratorGUI()
     window.show()
     
     sys.exit(app.exec_())

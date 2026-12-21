@@ -27,7 +27,7 @@ pip install networkx
 ### Analyze 3D Tissue
 
 ```python
-from tissue_simulator import TissueSection, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, SpatialNetworkAnalyzer
 
 # Generate tissue
 tissue = TissueSection(400, 400, 100, cell_radii={'type_a': (5, 10)})
@@ -48,7 +48,7 @@ print(f"Clustering: {global_stats.avg_clustering:.4f}")
 ### Analyze 2D Slice
 
 ```python
-from tissue_simulator import TissueSlicer
+from tissue_generator import TissueSlicer
 
 # Create slice
 slicer = TissueSlicer(tissue)
@@ -308,7 +308,7 @@ print(f"Radius edges: {radius_stats.total_edges}")
 ### Analyze Multiple Slices
 
 ```python
-from tissue_simulator import create_standard_slices
+from tissue_generator import create_standard_slices
 
 slicers = create_standard_slices(tissue, num_slices=5)
 
@@ -460,6 +460,6 @@ For tissues with > 1000 cells:
 
 ## See Also
 
-- [Tissue Simulator Core API](core.md)
+- [Tissue Generator Core API](core.md)
 - [Slicing Documentation](slicing.md)
 - [NetworkX Documentation](https://networkx.org/)

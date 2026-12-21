@@ -9,10 +9,10 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tissue_simulator import Cell, DensityModel, ReplicateGenerator, TissueSection
-from tissue_simulator.graph_coloring import GraphColorizer
-from tissue_simulator.packing import SpherePacker
-from tissue_simulator.replicate_generator import load_target_statistics_from_tissue
+from tissue_generator import Cell, DensityModel, ReplicateGenerator, TissueSection
+from tissue_generator.graph_coloring import GraphColorizer
+from tissue_generator.packing import SpherePacker
+from tissue_generator.replicate_generator import load_target_statistics_from_tissue
 
 SIZE = 200.0
 TYPES = ('CD8', 'Stroma', 'Tumor')
@@ -161,10 +161,10 @@ def test_mcp_setup_replicate_generator_density_layout(setup):
     import asyncio
     import json
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
 
     tissue, target, _, radii = setup
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.target_stats, server.network_mode, server.network_radius = target, "radius", 20.0
     args = {"height": SIZE, "width": SIZE, "thickness": 20,
             "cell_radii": {k: list(v) for k, v in radii.items()},
@@ -195,10 +195,10 @@ def test_mcp_setup_replicate_generator_strategy(setup):
     import asyncio
     import json
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
 
     tissue, target, _, radii = setup
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.target_stats, server.network_mode, server.network_radius = target, "radius", 20.0
     server.target_source_tissue = tissue
     args = {"height": SIZE, "width": SIZE, "thickness": 20,
@@ -304,7 +304,7 @@ def test_adaptive_mixed_radii_and_end_to_end_targets(adaptive_setup):
     json.dumps(stats.to_dict(), default=float)
 
     # The colorizer receives finite multi-scale and size terms.
-    from tissue_simulator.spatial_analysis import SpatialNetworkAnalyzer
+    from tissue_generator.spatial_analysis import SpatialNetworkAnalyzer
     graph = SpatialNetworkAnalyzer().build_network_from_tissue(rep, mode="radius", radius=20.0)
     mean_deg = 2.0 * graph.number_of_edges() / graph.number_of_nodes()
     targets = gen._build_colorizer_targets(graph)

@@ -23,7 +23,7 @@ from collections import namedtuple
 # Add parent directory to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     SpherePacker,
     TissueNetworkWorkflow,
@@ -433,7 +433,7 @@ def example_batch_processing():
 def main():
     """Run all examples."""
     print("\n" + "="*80)
-    print("TISSUE SIMULATOR: Graph-Based Cell Type Assignment Examples")
+    print("TISSUE GENERATOR: Graph-Based Cell Type Assignment Examples")
     print("="*80)
     print("\nThis script demonstrates the complete workflow for:")
     print("1. Generating 3D tissue structures")

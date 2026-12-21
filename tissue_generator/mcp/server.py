@@ -1,5 +1,5 @@
 """
-Model Context Protocol (MCP) server for Tissue Simulator.
+Model Context Protocol (MCP) server for Tissue Generator.
 
 This module exposes tissue simulation functionality as MCP tools that can be
 called by Large Language Models (LLMs) through the MCP protocol.
@@ -48,9 +48,9 @@ def _parse_interaction_factor(value):
     return value if isinstance(value, str) else float(value)
 
 
-class TissueSimulatorMCPServer:
+class TissueGeneratorMCPServer:
     """
-    MCP Server for Tissue Simulator.
+    MCP Server for Tissue Generator.
     
     Exposes tissue generation, slicing, and analysis capabilities as MCP tools.
     """
@@ -60,7 +60,7 @@ class TissueSimulatorMCPServer:
         if not MCP_AVAILABLE:
             raise ImportError("MCP library not installed. Install with: pip install mcp")
         
-        self.server = Server("tissue-simulator")
+        self.server = Server("tissue-generator")
         self.current_tissue: Optional[TissueSection] = None
         self.current_slicer: Optional[TissueSlicer] = None
         self.replicate_generator: Optional[ReplicateGenerator] = None
@@ -80,7 +80,7 @@ class TissueSimulatorMCPServer:
         
         @self.server.list_tools()
         async def list_tools() -> List[Tool]:
-            """List all available tissue simulator tools."""
+            """List all available tissue generator tools."""
             return [
                 Tool(
                     name="create_tissue",
@@ -404,7 +404,7 @@ class TissueSimulatorMCPServer:
                                 "description": (
                                     "Path to a graph-coloring-format CSV (with node_counts, "
                                     "edge_counts, neighbor_dist rows — the same shape that "
-                                    "tissue_simulator.graph_coloring.load_target_statistics_from_csv "
+                                    "tissue_generator.graph_coloring.load_target_statistics_from_csv "
                                     "reads)."
                                 )
                             },
@@ -500,7 +500,7 @@ class TissueSimulatorMCPServer:
                                 "type": "string",
                                 "description": (
                                     "Path to a graph-coloring-format CSV (same shape that "
-                                    "tissue_simulator.graph_coloring.load_target_statistics_from_csv "
+                                    "tissue_generator.graph_coloring.load_target_statistics_from_csv "
                                     "reads)."
                                 )
                             },
@@ -2198,9 +2198,13 @@ class TissueSimulatorMCPServer:
             )
 
 
+# Deprecated alias for the pre-rename class name.
+TissueSimulatorMCPServer = TissueGeneratorMCPServer
+
+
 async def main():
     """Main entry point for the MCP server."""
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     await server.run()
 
 

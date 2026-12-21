@@ -13,7 +13,7 @@ slide deck) against the kinds of breakage that would only surface in CI:
 If Marimo isn't installed in this environment (e.g. on a minimal CI image
 that skips the docs extras), the test is skipped cleanly rather than
 failed: it's a tour-source-validity check, not a hard prerequisite for
-shipping tissue_simulator itself.
+shipping tissue_generator itself.
 """
 
 from __future__ import annotations
@@ -102,9 +102,9 @@ def test_tour_has_expected_cell_count() -> None:
 
 
 def test_tour_title_cell_present() -> None:
-    """The headline 'tissue_simulator: an end-to-end tour' is in the source."""
+    """The headline 'tissue_generator: an end-to-end tour' is in the source."""
     src = _tour_path().read_text(encoding="utf-8")
-    assert "tissue_simulator: an end-to-end tour" in src, (
+    assert "tissue_generator: an end-to-end tour" in src, (
         "tour.py is missing its title-cell headline; "
         "the landing-page title would render empty."
     )

@@ -7,7 +7,7 @@ from typing import Optional
 import numpy as np
 import pytest
 
-from tissue_simulator.convergence import (
+from tissue_generator.convergence import (
     MultiMetricConvergence,
     adf_test,
     find_convergence_time,

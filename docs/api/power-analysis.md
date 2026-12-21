@@ -2,11 +2,11 @@
 
 ## Overview
 
-`tissue_simulator.power_analysis` provides effect-size, coefficient-of-variation,
+`tissue_generator.power_analysis` provides effect-size, coefficient-of-variation,
 and statistical-power tools for planning the number of ABM replicates needed to
 detect a given effect. The intended use case is comparing endpoint distributions
 produced by different initialization strategies (for example random placement
-versus `tissue_simulator`-driven placement) on the same downstream ABM, in
+versus `tissue_generator`-driven placement) on the same downstream ABM, in
 support of the paper roadmap's variance-reduction claim: lower inter-replicate
 variance means fewer replicates are required to reach a target power. The
 sample-size and power-curve functions delegate to `statsmodels.stats.power.TTestIndPower`
@@ -20,8 +20,8 @@ For detecting burn-in on the trajectories that produce these endpoints see
 
 ## Public API
 
-The public names below match `tissue_simulator/__init__.py` and can be imported
-either from the top-level package or from `tissue_simulator.power_analysis`.
+The public names below match `tissue_generator/__init__.py` and can be imported
+either from the top-level package or from `tissue_generator.power_analysis`.
 
 ### `cohens_d(group_a, group_b) -> float`
 
@@ -108,7 +108,7 @@ resulting summary. It is reproducible via `numpy.random.default_rng(seed=...)`.
 ```python
 import numpy as np
 
-from tissue_simulator.power_analysis import (
+from tissue_generator.power_analysis import (
     compare_initialization_variance,
     summarize_power_analysis,
 )

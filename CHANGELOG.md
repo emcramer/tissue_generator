@@ -1,11 +1,27 @@
 # Changelog
 
-All notable changes to `tissue_simulator` are documented in this file.
+All notable changes to `tissue_generator` (formerly `tissue_simulator`) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Renamed
+
+- **The package is now `tissue_generator` (tissueGenerator).** It generates
+  tissues for simulators such as PhysiCell to run; it does not run
+  spatiotemporal simulations itself, and the old name suggested it did. The
+  import package, distribution name (`tissue-generator`), console command,
+  documentation and repository URL follow the new name. The classes
+  `TissueSimulatorGUI` and `TissueSimulatorMCPServer` are now
+  `TissueGeneratorGUI` and `TissueGeneratorMCPServer`.
+- **The old names still work, with a `DeprecationWarning`.** `import
+  tissue_simulator` and `import tissue_simulator.<module>` return the same
+  module objects as the new names, so pickles and saved density models written
+  under the old name still load. The `tissue-simulator` command and the old
+  class names remain as aliases. No algorithm changed: for the same inputs and
+  seeds, replicates are identical to those of commit `f910f0e`.
 
 ### Added
 

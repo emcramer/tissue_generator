@@ -1,5 +1,5 @@
 """
-Simple test client for the Tissue Simulator MCP server.
+Simple test client for the Tissue Generator MCP server.
 
 This script demonstrates how to interact with the MCP server programmatically.
 """
@@ -13,7 +13,7 @@ async def test_mcp_server():
     """Test the MCP server with a complete workflow."""
     
     print("=" * 60)
-    print("Tissue Simulator MCP Server Test")
+    print("Tissue Generator MCP Server Test")
     print("=" * 60)
     print()
     

@@ -1,6 +1,6 @@
 # Example MCP Conversations
 
-This directory contains example conversations showing how LLMs can use the Tissue Simulator MCP tools.
+This directory contains example conversations showing how LLMs can use the Tissue Generator MCP tools.
 
 ## Example 1: Basic Tissue Generation
 

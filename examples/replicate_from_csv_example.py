@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pandas as pd
-from tissue_simulator import (
+from tissue_generator import (
     ReplicateGenerator,
     load_target_statistics_from_csv,
     InteractionStatistics

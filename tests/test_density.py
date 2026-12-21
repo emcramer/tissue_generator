@@ -1,4 +1,4 @@
-"""Tests for density-aware layouts in ``tissue_simulator.density``."""
+"""Tests for density-aware layouts in ``tissue_generator.density``."""
 
 import copy
 import json
@@ -8,8 +8,8 @@ from scipy import ndimage as ndi
 import pytest
 from scipy.stats import ks_2samp
 
-from tissue_simulator import Cell, TissueSection
-from tissue_simulator.density import (
+from tissue_generator import Cell, TissueSection
+from tissue_generator.density import (
     DensityModel,
     _assign_compartments,
     _band_index,
@@ -20,7 +20,7 @@ from tissue_simulator.density import (
     _sample_labels,
     pooled_patch_prior,
 )
-from tissue_simulator.packing import SpherePacker
+from tissue_generator.packing import SpherePacker
 
 SIZE = 300.0
 NESTS = np.array([[70.0, 70.0], [220.0, 80.0], [80.0, 225.0], [215.0, 220.0]])
@@ -800,7 +800,7 @@ def test_edge_touching_voids_do_not_bias_cell_counts():
 
 
 def test_degenerate_trend_null_accepts_on_bic_and_flags(monkeypatch, gradient_model):
-    from tissue_simulator import _organization
+    from tissue_generator import _organization
     assert gradient_model.organization["model"] != "none"
     x, y, r, t = _gradient_region()
     calls = []
@@ -941,7 +941,7 @@ def test_shell_fitted_and_round_trips(nest_model, gradient_model):
 
 
 def test_model_without_shell_attribute_still_samples_and_packs(nest_model):
-    from tissue_simulator.packing import InhomogeneousPacker
+    from tissue_generator.packing import InhomogeneousPacker
     model = copy.deepcopy(nest_model[0])
     del model.__dict__["shell"]  # what a model pickled before the field existed looks like
     assert model.to_dict()["shell"] == {}

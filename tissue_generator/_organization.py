@@ -6,7 +6,7 @@ express: layers (a tumor | margin | stroma sequence across the window) or
 center-to-periphery progressions (necrotic core, proliferating rim, ...).
 This module detects such a *trend* in cell density and/or cell-type
 composition along one spatial coordinate and summarizes it as profiles that
-:class:`~tissue_simulator.density.DensityModel` stores in its
+:class:`~tissue_generator.density.DensityModel` stores in its
 ``organization`` dictionary.
 
 Module layout (WP1 adds the estimation half; later work packages add the

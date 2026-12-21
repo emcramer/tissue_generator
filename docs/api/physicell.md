@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PhysiCell bridge connects `tissue_simulator` to the
+The PhysiCell bridge connects `tissue_generator` to the
 [PhysiCell](http://physicell.org) agent-based modeling framework in two
 directions: **export** serializes a `TissueSection` (or `SliceCell`
 list) to a PhysiCell initial-condition CSV that seeds an ABM run, and
@@ -93,7 +93,7 @@ forwarded to `export_slice`. Accepts `cell_type_mapping`,
 ### Legacy-format example
 
 ```python
-from tissue_simulator import PhysiCellExporter, TissueSection
+from tissue_generator import PhysiCellExporter, TissueSection
 
 tissue = TissueSection(
     height=200, width=200, thickness=50,
@@ -112,7 +112,7 @@ PhysiCellExporter().export_tissue(
 
 Modern-format export is covered in the [Worked example](#worked-example)
 below. The PhysiCell simulation domain must contain every cell; this
-exporter does not clip or shift coordinates. Align `tissue_simulator`
+exporter does not clip or shift coordinates. Align `tissue_generator`
 bounds to PhysiCell's domain upstream of export.
 
 ### Slice geometry: 2D vs 3D
@@ -248,7 +248,7 @@ succeeds. Runs end-to-end in a few seconds.
 import os
 import tempfile
 
-from tissue_simulator import (
+from tissue_generator import (
     PhysiCellReader,
     TissueSection,
     export_to_physicell,
@@ -305,9 +305,9 @@ with tempfile.TemporaryDirectory() as tmp:
 - [`spatial-analysis.md`](spatial-analysis.md) -
   `InteractionStatistics` and contact / radius edge semantics shared
   with the reader.
-- [`tissue_simulator/physicell_export.py`](https://github.com/emcramer/tissue_simulator/blob/main/tissue_simulator/physicell_export.py)
+- [`tissue_generator/physicell_export.py`](https://github.com/emcramer/tissue_generator/blob/main/tissue_generator/physicell_export.py)
   and
-  [`tissue_simulator/physicell_reader.py`](https://github.com/emcramer/tissue_simulator/blob/main/tissue_simulator/physicell_reader.py)
+  [`tissue_generator/physicell_reader.py`](https://github.com/emcramer/tissue_generator/blob/main/tissue_generator/physicell_reader.py)
   for the implementations.
 - [Changelog](../changelog.md) - v0.1.1 (bridge),
   v0.1.2 (pyMCDS attribution + non-standard-shape rejection),

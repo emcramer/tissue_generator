@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "tissue-simulator": {
+    "tissue-generator": {
       "command": "python",
       "args": [
-        "/ABSOLUTE/PATH/TO/tissue_simulator/run_mcp_server.py"
+        "/ABSOLUTE/PATH/TO/tissue_generator/run_mcp_server.py"
       ],
       "env": {},
       "description": "3D tissue generation and 2D slicing simulator"

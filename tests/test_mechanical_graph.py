@@ -6,12 +6,12 @@ import warnings
 import numpy as np
 import pytest
 
-from tissue_simulator import TissueSection
-from tissue_simulator.slicing import TissueSlicer
-from tissue_simulator.tissue import Cell
-from tissue_simulator.spatial_analysis import (
+from tissue_generator import TissueSection
+from tissue_generator.slicing import TissueSlicer
+from tissue_generator.tissue import Cell
+from tissue_generator.spatial_analysis import (
     SpatialNetworkAnalyzer, MECHANICAL_INTERACTION_FACTOR, CONTACT_TOLERANCE_FACTOR)
-from tissue_simulator.replicate_generator import (
+from tissue_generator.replicate_generator import (
     ReplicateGenerator, load_target_statistics_from_tissue)
 
 pytest.importorskip("networkx")
@@ -129,8 +129,8 @@ def test_loader_records_rule(tissue):
 
 def test_mcp_accepts_mechanical(tissue):
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
-    server = TissueSimulatorMCPServer()
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
+    server = TissueGeneratorMCPServer()
     server.current_tissue = tissue
     loop = asyncio.new_event_loop()  # private loop, see test_density_replicates.py
     try:
@@ -280,8 +280,8 @@ def test_generator_auto_without_numeric_rule_warns(tissue):
 
 def test_mcp_accepts_auto(relaxed_tissue):
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
-    server = TissueSimulatorMCPServer()
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
+    server = TissueGeneratorMCPServer()
     server.current_tissue = relaxed_tissue
     loop = asyncio.new_event_loop()
     try:

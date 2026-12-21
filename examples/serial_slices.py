@@ -2,7 +2,7 @@
 Multiple parallel slices: Create serial sections through tissue.
 """
 
-from tissue_simulator import TissueSection, create_standard_slices
+from tissue_generator import TissueSection, create_standard_slices
 import matplotlib.pyplot as plt
 import numpy as np
 

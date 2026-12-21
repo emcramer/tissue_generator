@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Tissue Simulator now includes a Model Context Protocol (MCP) server that exposes tissue generation and slicing functionality to Large Language Models (LLMs). This allows LLMs like Claude to generate, analyze, and visualize tissue simulations through structured tool calls.
+The Tissue Generator now includes a Model Context Protocol (MCP) server that exposes tissue generation and slicing functionality to Large Language Models (LLMs). This allows LLMs like Claude to generate, analyze, and visualize tissue simulations through structured tool calls.
 
 ## What is MCP?
 
@@ -59,7 +59,7 @@ pip install mcp
 ### 2. Update Package
 
 ```bash
-cd /Users/cramere/tissue_simulator
+cd /Users/cramere/tissue_generator
 pip install -e .
 ```
 
@@ -78,15 +78,15 @@ python run_mcp_server.py
    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
    - Linux: `~/.config/Claude/claude_desktop_config.json`
 
-2. Add the tissue simulator server:
+2. Add the tissue generator server:
 
 ```json
 {
   "mcpServers": {
-    "tissue-simulator": {
+    "tissue-generator": {
       "command": "python",
       "args": [
-        "/Users/cramere/tissue_simulator/run_mcp_server.py"
+        "/Users/cramere/tissue_generator/run_mcp_server.py"
       ],
       "description": "3D tissue generation and 2D slicing simulator"
     }
@@ -479,7 +479,7 @@ Visualization saved to: /tmp/tissue_sim_xyz/tissue_view.png
 
 ### assign_cell_types
 
-**Description**: Assign cell types to the cells of the current tissue by simulated annealing against a target adjacency structure. Slices the current tissue at `z_position`, builds a radius-mode spatial network, loads target statistics from a graph-coloring-format CSV (with `node_counts`, `edge_counts`, `neighbor_dist` rows — the same shape that `tissue_simulator.graph_coloring.load_target_statistics_from_csv` reads), and runs `GraphColorizer.colorize()` with the given `seed`. The per-node coloring is stored on the server.
+**Description**: Assign cell types to the cells of the current tissue by simulated annealing against a target adjacency structure. Slices the current tissue at `z_position`, builds a radius-mode spatial network, loads target statistics from a graph-coloring-format CSV (with `node_counts`, `edge_counts`, `neighbor_dist` rows — the same shape that `tissue_generator.graph_coloring.load_target_statistics_from_csv` reads), and runs `GraphColorizer.colorize()` with the given `seed`. The per-node coloring is stored on the server.
 
 **Parameters**:
 - `target_statistics_csv` (string, required): Path to a graph-coloring-format CSV
@@ -702,7 +702,7 @@ python -c "import mcp; print('MCP installed')"
 ### Verify package installation:
 
 ```bash
-python -c "from tissue_simulator.mcp import TissueSimulatorMCPServer; print('Server module loaded')"
+python -c "from tissue_generator.mcp import TissueGeneratorMCPServer; print('Server module loaded')"
 ```
 
 ## Limitations
@@ -732,5 +732,5 @@ For issues with MCP integration:
 ## See Also
 
 - [MCP Documentation](https://modelcontextprotocol.io/)
-- [Tissue Simulator Core API](core.md)
+- [Tissue Generator Core API](core.md)
 - [Slicing Documentation](slicing.md)

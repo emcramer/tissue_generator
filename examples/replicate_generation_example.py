@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     ReplicateGenerator,
     load_target_statistics_from_tissue

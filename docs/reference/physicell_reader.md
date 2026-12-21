@@ -1,3 +1,3 @@
 # physicell_reader
 
-::: tissue_simulator.physicell_reader
+::: tissue_generator.physicell_reader

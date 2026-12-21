@@ -2,7 +2,7 @@
 Custom packing example: Using the SpherePacker directly for fine control.
 """
 
-from tissue_simulator import TissueSection, SpherePacker
+from tissue_generator import TissueSection, SpherePacker
 import numpy as np
 
 # Define tissue dimensions

@@ -410,7 +410,7 @@ class ReplicateGenerator:
                 ``method="graph_coloring"``.
             de_params: Optional overrides for ``differential_evolution`` (e.g.
                 ``maxiter``, ``popsize``, ``tol``).
-            density_model: Optional :class:`~tissue_simulator.density.DensityModel`
+            density_model: Optional :class:`~tissue_generator.density.DensityModel`
                 fitted to the source region. When given (``method`` must be
                 ``"graph_coloring"``), every replicate is packed on a
                 density-aware layout sampled from it, and the annealer also
@@ -430,7 +430,7 @@ class ReplicateGenerator:
                 values trade pair-fraction accuracy for composition accuracy).
             composition_bin: Side in µm of the composition bins.
             packing_params: Extra keyword arguments for
-                :class:`~tissue_simulator.packing.InhomogeneousPacker`.
+                :class:`~tissue_generator.packing.InhomogeneousPacker`.
         """
         if not NETWORKX_AVAILABLE:
             raise ImportError("NetworkX required for replicate generation")
@@ -588,8 +588,8 @@ class ReplicateGenerator:
         """Replicate generator fitted to a coordinate CSV (the recommended path).
 
         Reads the source region with
-        :func:`~tissue_simulator.tissue.load_tissue_from_csv`, extracts its
-        target statistics, fits a :class:`~tissue_simulator.density.DensityModel`
+        :func:`~tissue_generator.tissue.load_tissue_from_csv`, extracts its
+        target statistics, fits a :class:`~tissue_generator.density.DensityModel`
         to it, and returns a ``method="graph_coloring"`` generator that packs
         every replicate on a density-aware layout.
 
@@ -979,7 +979,7 @@ class ReplicateGenerator:
 
         With ``bin_sizes=None`` (legacy) one bin size ``composition_bin`` is
         used and the result is the ``target_statistics['spatial_composition']``
-        dict for :class:`~tissue_simulator.graph_coloring.GraphColorizer`.
+        dict for :class:`~tissue_generator.graph_coloring.GraphColorizer`.
         With a list of bin sizes it returns the
         ``'spatial_composition_scales'`` list (one ``{node_bin, expected,
         weight}`` per scale, weight ``composition_weight * mean_degree**2``);
@@ -1859,7 +1859,7 @@ def load_target_statistics_from_coordinates(filepath: str,
 
 
 def fit_density_model_from_coordinates(filepath: str, **kwargs) -> DensityModel:
-    """Fit a :class:`~tissue_simulator.density.DensityModel` to a coordinate CSV.
+    """Fit a :class:`~tissue_generator.density.DensityModel` to a coordinate CSV.
 
     The companion of :func:`load_target_statistics_from_coordinates`;
     equivalent to ``DensityModel.from_tissue(load_tissue_from_csv(filepath), **kwargs)``.

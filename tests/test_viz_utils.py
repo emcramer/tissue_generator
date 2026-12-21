@@ -1,4 +1,4 @@
-"""Tests for ``tissue_simulator._viz_utils.make_color_map`` and downstream
+"""Tests for ``tissue_generator._viz_utils.make_color_map`` and downstream
 deterministic color assignment in ``TissueSection.visualize``.
 
 The CPython interpreter randomizes its per-process hash seed
@@ -18,7 +18,7 @@ import textwrap
 
 import pytest
 
-from tissue_simulator._viz_utils import make_color_map
+from tissue_generator._viz_utils import make_color_map
 
 
 # ---------------------------------------------------------------------------
@@ -81,7 +81,7 @@ def test_make_color_map_palette_too_short_raises():
 _HELPER_SCRIPT = textwrap.dedent(
     """
     import json
-    from tissue_simulator._viz_utils import make_color_map
+    from tissue_generator._viz_utils import make_color_map
 
     result = make_color_map(["cancer", "immune", "stroma"])
     print(json.dumps(list(result.keys())))
@@ -120,7 +120,7 @@ _TISSUE_SCRIPT = textwrap.dedent(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from tissue_simulator import TissueSection
+    from tissue_generator import TissueSection
 
     try:
         tissue = TissueSection(

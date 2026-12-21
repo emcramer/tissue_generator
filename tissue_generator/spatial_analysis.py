@@ -1,5 +1,5 @@
 """
-Spatial analysis module for tissue simulator.
+Spatial analysis module for tissue generator.
 
 This module provides network-based spatial analysis of cell-cell interactions
 using NetworkX. It can analyze both 3D tissues and 2D slices.
@@ -40,7 +40,7 @@ def resolve_interaction_factor(interaction_factor, points, radii, width, height)
     A positive number is returned unchanged with source ``"fixed"``. ``"auto"``
     learns the factor from the pattern: the first minimum of the size-normalised
     pair correlation of ``points`` (x, y) in a ``width`` x ``height`` window
-    (:func:`tissue_simulator._shell.shell_edge`), source ``"auto"``. When the
+    (:func:`tissue_generator._shell.shell_edge`), source ``"auto"``. When the
     pattern has no clear first shell (Poisson / RSA-like) the default
     ``MECHANICAL_INTERACTION_FACTOR`` is used with a warning, source
     ``"auto_fallback"``. Anything else raises ``ValueError``.

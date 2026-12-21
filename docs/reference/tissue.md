@@ -1,3 +1,3 @@
 # tissue
 
-::: tissue_simulator.tissue
+::: tissue_generator.tissue

@@ -136,9 +136,9 @@ class TissueSection:
                 the internal SpherePacker, making generation bit-reproducible.
                 When None (default), ``self.seed`` is used (which itself may
                 be None for unseeded behavior).
-            layout: Optional :class:`~tissue_simulator.density.Layout`. When
+            layout: Optional :class:`~tissue_generator.density.Layout`. When
                 given, cells follow its density map through
-                :class:`~tissue_simulator.packing.InhomogeneousPacker`, the cell
+                :class:`~tissue_generator.packing.InhomogeneousPacker`, the cell
                 count is the layout's, and ``max_attempts``/``min_spacing`` are
                 unused (spacing comes from the layout's hard core). The
                 packer's report is stored on ``self.packing_report``.

@@ -2,7 +2,7 @@
 Batch generation example: Generate multiple tissue sections for analysis.
 """
 
-from tissue_simulator import TissueSection
+from tissue_generator import TissueSection
 import numpy as np
 import matplotlib.pyplot as plt
 

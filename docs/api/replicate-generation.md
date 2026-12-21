@@ -145,7 +145,7 @@ replicate is then packed on its own density layout, and the annealer also
 matches the layout's expected composition in 40 µm bins.
 
 ```python
-from tissue_simulator import ReplicateGenerator
+from tissue_generator import ReplicateGenerator
 
 # Fits target statistics and the density model from one coordinate CSV.
 gen = ReplicateGenerator.from_coordinates(
@@ -260,7 +260,7 @@ pip install pandas networkx
 ### Generate from Existing Tissue
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     load_target_statistics_from_tissue,
     ReplicateGenerator
@@ -292,7 +292,7 @@ replicates = generator.generate_replicates(num_replicates=10)
 ### Generate from CSV File
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     load_target_statistics_from_csv,
     ReplicateGenerator
 )
@@ -322,7 +322,7 @@ is_boundary`) — use `load_target_statistics_from_coordinates`, which returns a
 density). Added in v0.1.7.
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     load_target_statistics_from_coordinates,
     ReplicateGenerator,
 )
@@ -386,7 +386,7 @@ fibroblast,fibroblast,30,0.11,0.0,0.0
 Defines the spatial patterns to match:
 
 ```python
-from tissue_simulator import TargetStatistics, InteractionStatistics
+from tissue_generator import TargetStatistics, InteractionStatistics
 
 target = TargetStatistics(
     interaction_stats=[
@@ -837,6 +837,6 @@ Compare normalized interactions:
 ## See Also
 
 - [Spatial Analysis Documentation](spatial-analysis.md)
-- [Tissue Simulator Core API](core.md)
+- [Tissue Generator Core API](core.md)
 - [MCP Integration Guide](mcp.md)
 - Example scripts in `examples/` directory

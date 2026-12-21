@@ -2,7 +2,7 @@
 Simple 2D slicing example: Extract and visualize a horizontal slice.
 """
 
-from tissue_simulator import TissueSection, TissueSlicer
+from tissue_generator import TissueSection, TissueSlicer
 
 # Generate a 3D tissue
 print("Generating 3D tissue...")

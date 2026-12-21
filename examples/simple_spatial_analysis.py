@@ -2,7 +2,7 @@
 Simple spatial network analysis example.
 """
 
-from tissue_simulator import TissueSection, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, SpatialNetworkAnalyzer
 import json
 
 # Generate tissue with multiple cell types

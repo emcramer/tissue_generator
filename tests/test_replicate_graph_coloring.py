@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 import networkx as nx
 
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     SpatialNetworkAnalyzer,
     GraphColorizer,
@@ -18,8 +18,8 @@ from tissue_simulator import (
     TargetStatistics,
     load_target_statistics_from_tissue,
 )
-from tissue_simulator.graph_coloring import color_graph_to_targets
-from tissue_simulator.convergence import find_convergence_time
+from tissue_generator.graph_coloring import color_graph_to_targets
+from tissue_generator.convergence import find_convergence_time
 
 
 # ---------------------------------------------------------------------------
@@ -290,9 +290,9 @@ def test_mcp_setup_replicate_generator_method():
     import asyncio
     import json
     pytest.importorskip("mcp")
-    from tissue_simulator.mcp.server import TissueSimulatorMCPServer
+    from tissue_generator.mcp.server import TissueGeneratorMCPServer
 
-    server = TissueSimulatorMCPServer()
+    server = TissueGeneratorMCPServer()
     server.target_stats = _reference_target()
     server.network_mode = "radius"
     server.network_radius = 30.0

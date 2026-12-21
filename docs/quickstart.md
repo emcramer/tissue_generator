@@ -1,8 +1,8 @@
 # Quick Start
 
-## What is `tissue_simulator`?
+## What is `tissue_generator`?
 
-`tissue_simulator` is a Python package for generating 3D simulated biological
+`tissue_generator` is a Python package for generating 3D simulated biological
 tissue sections with random sphere packing, slicing them into 2D histological
 sections, and analyzing the resulting cell-cell spatial networks. It also
 ships a replicate generator that matches target spatial statistics, a graph
@@ -15,7 +15,7 @@ project pitch see [Home](index.md).
 
 ```bash
 # Eventual PyPI install (the package is not yet published; use "from source" for now).
-pip install tissue_simulator
+pip install tissue_generator
 
 # From source, editable install (recommended today):
 pip install -e .
@@ -42,7 +42,7 @@ builds a spatial network, prints a couple of stats, and writes CSVs.
 Copy-paste runnable; runs in well under 30 seconds.
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     TissueSection,
     TissueSlicer,
     SpatialNetworkAnalyzer,
@@ -107,7 +107,7 @@ Wrote: tissue.csv, slice.csv, network_stats_{global,cell_types,interactions}.csv
 - **Generate replicates matching target spatial statistics** -> see
   [`api/replicate-generation.md`](api/replicate-generation.md) and the
   end-to-end demo in
-  [examples/result1_replicate_demonstration.py](https://github.com/emcramer/tissue_simulator/blob/main/examples/result1_replicate_demonstration.py).
+  [examples/result1_replicate_demonstration.py](https://github.com/emcramer/tissue_generator/blob/main/examples/result1_replicate_demonstration.py).
 - **Assign cell types via simulated annealing on a graph** -> see
   [`api/graph-coloring.md`](api/graph-coloring.md). The `GraphColorizer` and
   evaluation helpers (`js_divergence`, `evaluate_graph_coloring`) are the
@@ -117,20 +117,20 @@ Wrote: tissue.csv, slice.csv, network_stats_{global,cell_types,interactions}.csv
   `PhysiCellReader` / `read_physicell_output` and `stats_to_target_statistics`
   to feed snapshots back into the `ReplicateGenerator`. The reference
   implementations live in
-  [tissue_simulator/physicell_export.py](https://github.com/emcramer/tissue_simulator/blob/main/tissue_simulator/physicell_export.py)
+  [tissue_generator/physicell_export.py](https://github.com/emcramer/tissue_generator/blob/main/tissue_generator/physicell_export.py)
   and
-  [tissue_simulator/physicell_reader.py](https://github.com/emcramer/tissue_simulator/blob/main/tissue_simulator/physicell_reader.py).
+  [tissue_generator/physicell_reader.py](https://github.com/emcramer/tissue_generator/blob/main/tissue_generator/physicell_reader.py).
 - **Run convergence and power analysis on ABM trajectories** ->
-  `tissue_simulator.convergence` (`adf_test`, `mann_kendall_test`,
+  `tissue_generator.convergence` (`adf_test`, `mann_kendall_test`,
   `rolling_cv`, `find_convergence_time`, `MultiMetricConvergence`) and
-  `tissue_simulator.power_analysis` (`cohens_d`, `required_replicates`,
+  `tissue_generator.power_analysis` (`cohens_d`, `required_replicates`,
   `power_curve`, `compare_initialization_variance`). No dedicated guide
   yet; the modules are docstring-driven.
 - **Drive the package from an LLM (MCP)** -> see
   [`guides/mcp.md`](guides/mcp.md) for a 5-minute walk-through and
   [`api/mcp.md`](api/mcp.md) for the full tool reference.
-- **Interactive GUI** -> `python -m tissue_simulator.gui` or the installed
-  console script `tissue-simulator`.
+- **Interactive GUI** -> `python -m tissue_generator.gui` or the installed
+  console script `tissue-generator`.
 
 ## Reproducibility
 
@@ -155,7 +155,7 @@ pairs no longer masquerade as perfect matches. See
 
 ```bash
 export MPLBACKEND=TkAgg
-python -m tissue_simulator.gui
+python -m tissue_generator.gui
 ```
 
 ### Linux: missing Qt platform plugin
@@ -170,8 +170,8 @@ Install the Microsoft Visual C++ Redistributable.
 
 ### `ImportError: No module named statsmodels`
 
-`statsmodels` is required by the `tissue_simulator.convergence` and
-`tissue_simulator.power_analysis` modules (since v0.1.1). Install with:
+`statsmodels` is required by the `tissue_generator.convergence` and
+`tissue_generator.power_analysis` modules (since v0.1.1). Install with:
 
 ```bash
 pip install statsmodels
@@ -190,4 +190,4 @@ installed without the requirements file.
 - [`api/mcp.md`](api/mcp.md) - MCP tool reference; pair with [`guides/mcp.md`](guides/mcp.md)
 - [`guides/complete-workflow.md`](guides/complete-workflow.md) - end-to-end tutorial
 - [Changelog](changelog.md) - release history and migration notes
-- [examples/](https://github.com/emcramer/tissue_simulator/tree/main/examples) - runnable scripts for every major feature
+- [examples/](https://github.com/emcramer/tissue_generator/tree/main/examples) - runnable scripts for every major feature

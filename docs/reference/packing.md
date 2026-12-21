@@ -1,3 +1,3 @@
 # packing
 
-::: tissue_simulator.packing
+::: tissue_generator.packing

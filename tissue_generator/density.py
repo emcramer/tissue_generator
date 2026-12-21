@@ -4,7 +4,7 @@ Density-aware layouts for tissue replicates.
 A :class:`DensityModel` summarizes where a source tissue region is dense or
 sparse and which cell types dominate where. It is fitted once from the
 region's cells and then samples one :class:`Layout` per replicate, which
-:class:`~tissue_simulator.packing.InhomogeneousPacker` fills with cells.
+:class:`~tissue_generator.packing.InhomogeneousPacker` fills with cells.
 
 Fitting has four steps:
 
@@ -870,7 +870,7 @@ class DensityModel:
             candidate sat at its bound, per-type bandwidth evidence, type
             counts, size-model fallbacks).
         organization: Selected spatial trend model (see
-            :mod:`tissue_simulator._organization`); ``{"model": "none"}`` when
+            :mod:`tissue_generator._organization`); ``{"model": "none"}`` when
             none was fitted or accepted.
         voids: Void (lumen/hole) summary from :func:`_voids.infer_voids` or
             :func:`_voids.summarize_components` (``n_holes``,
@@ -1237,7 +1237,7 @@ class DensityModel:
 
     @classmethod
     def from_tissue(cls, tissue, **kwargs) -> 'DensityModel':
-        """Fit to a :class:`~tissue_simulator.tissue.TissueSection` (x, y only)."""
+        """Fit to a :class:`~tissue_generator.tissue.TissueSection` (x, y only)."""
         if not tissue.cells:
             raise ValueError("Tissue has no cells.")
         centers = np.array([c.center for c in tissue.cells], dtype=float)

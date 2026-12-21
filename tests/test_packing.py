@@ -1,11 +1,11 @@
-"""Tests for the spatial hash grid and the packers in ``tissue_simulator.packing``."""
+"""Tests for the spatial hash grid and the packers in ``tissue_generator.packing``."""
 
 import numpy as np
 import pytest
 
-from tissue_simulator import Cell, _shell
-from tissue_simulator.density import Layout, RadiusMarks
-from tissue_simulator.packing import (
+from tissue_generator import Cell, _shell
+from tissue_generator.density import Layout, RadiusMarks
+from tissue_generator.packing import (
     InhomogeneousPacker, SpatialHashGrid, SpherePacker, _stochastic_round,
     separation_diagnostics,
 )
@@ -182,7 +182,7 @@ def test_inhomogeneous_packer_rejects_mismatched_bounds():
 
 
 def test_tissue_generate_cells_routes_layout_to_inhomogeneous_packer():
-    from tissue_simulator import TissueSection
+    from tissue_generator import TissueSection
 
     layout = _step_layout(dense=0.008)
     tissue = TissueSection(200.0, 200.0, 0.0, {'A': (3.5, 4.5)}, seed=3)

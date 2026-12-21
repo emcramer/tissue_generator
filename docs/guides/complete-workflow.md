@@ -19,7 +19,7 @@ This guide demonstrates the complete workflow for generating simulated tissue se
 The fastest way to run the complete workflow:
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker, quick_workflow
+from tissue_generator import TissueSection, SpherePacker, quick_workflow
 
 # 1. Create tissue
 tissue = TissueSection(height=300, width=300, thickness=80)
@@ -52,7 +52,7 @@ resulting cell-type assignment is bit-identical across runs. See the
 First, create a 3D tissue structure using random sphere packing:
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker
+from tissue_generator import TissueSection, SpherePacker
 
 # Define tissue dimensions (micrometers)
 tissue = TissueSection(
@@ -80,7 +80,7 @@ print(f"Generated {num_cells} cells")
 Extract a 2D cross-section from the 3D tissue:
 
 ```python
-from tissue_simulator import TissueSlicer
+from tissue_generator import TissueSlicer
 
 slicer = TissueSlicer(tissue)
 
@@ -98,7 +98,7 @@ print(f"Slice contains {len(slice_cells)} cells")
 Create a spatial relationship graph from the 2D slice:
 
 ```python
-from tissue_simulator import SpatialNetworkAnalyzer
+from tissue_generator import SpatialNetworkAnalyzer
 
 analyzer = SpatialNetworkAnalyzer()
 
@@ -143,7 +143,7 @@ target_stats = {
 Use simulated annealing to assign cell types:
 
 ```python
-from tissue_simulator import GraphColorizer
+from tissue_generator import GraphColorizer
 
 colorizer = GraphColorizer(
     target_graph=graph,
@@ -169,7 +169,7 @@ for i, slice_cell in enumerate(slicer.slice_cells):
 Create visualizations:
 
 ```python
-from tissue_simulator import visualize_colored_graph
+from tissue_generator import visualize_colored_graph
 
 # Visualize network
 visualize_colored_graph(
@@ -189,7 +189,7 @@ slicer.visualize_slice_2d()
 Compare results with target statistics:
 
 ```python
-from tissue_simulator import (
+from tissue_generator import (
     calculate_graph_statistics,
     evaluate_graph_coloring,
     print_evaluation_report
@@ -219,7 +219,7 @@ print_evaluation_report(target_stats_formatted, final_stats, evaluation)
 Save all results:
 
 ```python
-from tissue_simulator import export_colored_graph_statistics
+from tissue_generator import export_colored_graph_statistics
 
 # Export slice data
 slicer.export_slice_csv("slice_data.csv", include_3d=True)
@@ -287,7 +287,7 @@ This captures the local neighborhood composition around each cell type.
 
 #### From CSV File:
 ```python
-from tissue_simulator import load_graph_stats_csv
+from tissue_generator import load_graph_stats_csv
 
 target_stats = load_graph_stats_csv(
     "reference_statistics.csv",
@@ -297,7 +297,7 @@ target_stats = load_graph_stats_csv(
 
 #### From Existing Tissue:
 ```python
-from tissue_simulator import calculate_graph_statistics
+from tissue_generator import calculate_graph_statistics
 
 # Assuming you have a reference graph with known cell types
 reference_coloring = {i: cell.cell_type for i, cell in enumerate(reference_slice.cells)}
@@ -534,7 +534,7 @@ print_evaluation_report(target_stats, final_stats, evaluation)
 ### Example 1: Complete Workflow with TissueNetworkWorkflow
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker, TissueNetworkWorkflow
+from tissue_generator import TissueSection, SpherePacker, TissueNetworkWorkflow
 
 # Create tissue
 tissue = TissueSection(height=300, width=300, thickness=80)
@@ -578,7 +578,7 @@ evaluation = workflow.run_complete_workflow(
 ### Example 2: Batch Processing Multiple Slices
 
 ```python
-from tissue_simulator import TissueSection, SpherePacker, TissueNetworkWorkflow
+from tissue_generator import TissueSection, SpherePacker, TissueNetworkWorkflow
 
 # Create tissue
 tissue = TissueSection(height=300, width=300, thickness=100)
@@ -723,7 +723,7 @@ visualize_colored_graph(graph, cell_type_assignment, color_palette=color_palette
 
 ### Extracting Statistics from Reference Tissue
 ```python
-from tissue_simulator import calculate_graph_statistics
+from tissue_generator import calculate_graph_statistics
 
 # Build network from reference tissue
 ref_analyzer = SpatialNetworkAnalyzer()
@@ -777,9 +777,9 @@ print(f"Best parameters: {best_params}, JS Divergence: {best_js_div:.4f}")
 
 See also:
 - `examples/complete_graph_coloring_workflow.py`: Comprehensive examples
-- `tissue_simulator/tissue_workflow.py`: Workflow implementation
-- `tissue_simulator/graph_coloring.py`: Simulated annealing algorithm
-- `tissue_simulator/evaluation.py`: Evaluation metrics
+- `tissue_generator/tissue_workflow.py`: Workflow implementation
+- `tissue_generator/graph_coloring.py`: Simulated annealing algorithm
+- `tissue_generator/evaluation.py`: Evaluation metrics
 - `docs/api/graph-coloring.md`: Additional documentation
 
 ---

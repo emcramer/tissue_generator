@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from tissue_simulator import SpherePacker
-from tissue_simulator import _grains as G
+from tissue_generator import SpherePacker
+from tissue_generator import _grains as G
 
 CENTERS = [(70, 70), (220, 90), (150, 220)]
 

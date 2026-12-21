@@ -2,7 +2,7 @@
 Comparative spatial analysis: contact mode vs. radius mode.
 """
 
-from tissue_simulator import TissueSection, SpatialNetworkAnalyzer
+from tissue_generator import TissueSection, SpatialNetworkAnalyzer
 import matplotlib.pyplot as plt
 import numpy as np
 

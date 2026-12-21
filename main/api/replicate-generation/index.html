@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://emcramer.github.io/tissue_simulator/main/api/replicate-generation/">
+        <link rel="canonical" href="https://emcramer.github.io/tissue_generator/main/api/replicate-generation/">
       
       
         <link rel="prev" href="../graph-coloring/">
@@ -23,18 +23,18 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Replicate Generation - Tissue Simulator</title>
+        <title>Replicate Generation - Tissue Generator</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -98,7 +98,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Tissue Simulator" class="md-header__button md-logo" aria-label="Tissue Simulator" data-md-component="logo">
+    <a href="../.." title="Tissue Generator" class="md-header__button md-logo" aria-label="Tissue Generator" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +112,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Tissue Simulator
+            Tissue Generator
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -200,13 +200,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/emcramer/tissue_simulator" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/emcramer/tissue_generator" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    emcramer/tissue_simulator
+    emcramer/tissue_generator
   </div>
 </a>
       </div>
@@ -385,23 +385,23 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Tissue Simulator" class="md-nav__button md-logo" aria-label="Tissue Simulator" data-md-component="logo">
+    <a href="../.." title="Tissue Generator" class="md-nav__button md-logo" aria-label="Tissue Generator" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Tissue Simulator
+    Tissue Generator
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/emcramer/tissue_simulator" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/emcramer/tissue_generator" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    emcramer/tissue_simulator
+    emcramer/tissue_generator
   </div>
 </a>
     </div>
@@ -2808,7 +2808,7 @@
 
 
   
-    <a href="https://github.com/emcramer/tissue_simulator/edit/main/docs/api/replicate-generation.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/emcramer/tissue_generator/edit/main/docs/api/replicate-generation.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -2817,7 +2817,7 @@
     
       
     
-    <a href="https://github.com/emcramer/tissue_simulator/raw/main/docs/api/replicate-generation.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/emcramer/tissue_generator/raw/main/docs/api/replicate-generation.md" title="View source of this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
@@ -2858,10 +2858,28 @@ mechanics interaction distance). <code>ReplicateGenerator(...)</code> still defa
 earlier behaviour. <code>interaction_factor</code> is accepted by <code>ReplicateGenerator</code>,
 <code>from_coordinates</code>, <code>load_target_statistics_from_tissue</code> and
 <code>load_target_statistics_from_coordinates</code>.</p>
+<p><code>interaction_factor="auto"</code> learns the factor from the source: the first
+minimum of its size-normalised pair correlation <code>g(s)</code>, <code>s = d / (r_i + r_j)</code>
+(bins of 0.05 in <code>s</code>, Gaussian smoothing with sigma 0.1, first minimum after the
+first peak and significantly below it: at least 50 cells, a peak of at least 1.2,
+a minimum at least 15% below the peak, and a peak-to-minimum difference of more
+than 4 Poisson standard errors). If there is none (a Poisson source), the factor
+is 1.5 and a warning is raised. A dense random-sequential-addition source can
+have a genuine shell and then returns a value. <code>"auto"</code> measures the x-y
+projection, so it is meant for 2-D or thin-slab sources.
+The factor is learned once, on the source. <code>from_coordinates</code> and the
+<code>load_target_statistics_from_*</code> functions record it in
+<code>TargetStatistics.network_rule</code>, and <code>ReplicateGenerator(..., interaction_factor="auto")</code>
+reads it from there, so every replicate graph uses the source's number and is
+never refit. If the target statistics carry no mechanical factor (for example
+CSV tables), the generator warns and uses 1.5. <code>gen.interaction_factor</code> is
+always a float.</p>
 <p>Targets and replicates must be measured with the same rule.
 <code>TargetStatistics.network_rule</code> records the rule
-(<code>{"mode", "radius", "interaction_factor"}</code>, <code>None</code> for CSV tables) and
-<code>ReplicateGenerator</code> warns when it differs from its own <code>network_rule</code>.</p>
+(<code>{"mode", "radius", "interaction_factor", "interaction_factor_source"}</code>, <code>None</code>
+for CSV tables); the source is <code>"fixed"</code>, <code>"auto"</code> or <code>"auto_fallback"</code>.
+<code>ReplicateGenerator</code> warns when the mode, radius or numeric factor differs from
+its own <code>network_rule</code>; the source label is not compared.</p>
 <h2 id="key-features">Key Features<a class="headerlink" href="#key-features" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Target-based generation</strong>: Generate tissues matching specified spatial statistics</li>
@@ -2915,6 +2933,13 @@ preserve node counts), and convergence is far more consistent.</p>
 <ul>
 <li><strong><code>n_restarts</code></strong>: run several independent SA colorings per replicate and keep
   the lowest-cost one (hardens against bad local minima).</li>
+<li><strong>Step budget</strong>: the default schedule cools from 100 to 0.1 at a rate of
+  0.995 per step, which ends after about 1,400 swaps whatever
+  <code>max_iterations</code> is. To use a larger budget with the legacy strategy, pass a
+  matching <code>cooling_rate</code>, for example <code>(0.1 / 100) ** (1 / max_iterations)</code>.
+  With <code>strategy="adaptive"</code> and a density model the generator does this
+  itself: the budget is the larger of 20,000 and ten swaps per cell, unless
+  <code>coloring_params</code> sets <code>cooling_rate</code> or <code>max_iterations</code>.</li>
 <li><strong>Adaptive stopping</strong>: pass <code>patience</code> inside <code>coloring_params</code> to stop SA once
   the cost plateaus (uses the cost trajectory; see <code>colorize(return_history=True)</code>
   and <code>convergence.find_convergence_time</code>).</li>
@@ -2929,7 +2954,7 @@ region's coordinates are available, fit a
 <a href="../core/#densitymodel"><code>DensityModel</code></a> and pass it to the generator: each
 replicate is then packed on its own density layout, and the annealer also
 matches the layout's expected composition in 40 µm bins.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReplicateGenerator</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReplicateGenerator</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Fits target statistics and the density model from one coordinate CSV.</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">gen</span> <span class="o">=</span> <span class="n">ReplicateGenerator</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span>
@@ -3023,7 +3048,7 @@ clustered arrangements.</p>
 </code></pre></div>
 <h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <h3 id="generate-from-existing-tissue">Generate from Existing Tissue<a class="headerlink" href="#generate-from-existing-tissue" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_generator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">TissueSection</span><span class="p">,</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">load_target_statistics_from_tissue</span><span class="p">,</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">ReplicateGenerator</span>
@@ -3052,7 +3077,7 @@ clustered arrangements.</p>
 <a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="n">replicates</span> <span class="o">=</span> <span class="n">generator</span><span class="o">.</span><span class="n">generate_replicates</span><span class="p">(</span><span class="n">num_replicates</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="generate-from-csv-file">Generate from CSV File<a class="headerlink" href="#generate-from-csv-file" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_generator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">load_target_statistics_from_csv</span><span class="p">,</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">ReplicateGenerator</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">)</span>
@@ -3078,7 +3103,7 @@ from another tool to the <code>export_to_csv</code> schema (<code>x, y, z, radiu
 is_boundary</code>) — use <code>load_target_statistics_from_coordinates</code>, which returns a
 <em>fully populated</em> <code>TargetStatistics</code> (interactions <strong>plus</strong> proportions and
 density). Added in v0.1.7.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_generator</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">load_target_statistics_from_coordinates</span><span class="p">,</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">ReplicateGenerator</span><span class="p">,</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">)</span>
@@ -3131,7 +3156,7 @@ it when your source is coordinates rather than an interaction table. See
 <h2 id="core-classes">Core Classes<a class="headerlink" href="#core-classes" title="Permanent link">&para;</a></h2>
 <h3 id="targetstatistics">TargetStatistics<a class="headerlink" href="#targetstatistics" title="Permanent link">&para;</a></h3>
 <p>Defines the spatial patterns to match:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">TargetStatistics</span><span class="p">,</span> <span class="n">InteractionStatistics</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tissue_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">TargetStatistics</span><span class="p">,</span> <span class="n">InteractionStatistics</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">target</span> <span class="o">=</span> <span class="n">TargetStatistics</span><span class="p">(</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">interaction_stats</span><span class="o">=</span><span class="p">[</span>
@@ -3171,6 +3196,15 @@ it when your source is coordinates rather than an interaction table. See
 <a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    <span class="n">packing_params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>     <span class="c1"># extra InhomogeneousPacker arguments</span>
 <a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="p">)</span>
 </code></pre></div>
+<p><code>packing_params</code> is passed to <code>InhomogeneousPacker</code>. Useful keys for adaptive
+models: <code>refine_shell</code> (None, the default, turns first-shell refinement on for
+adaptive layouts; False turns it off), <code>refine_sweeps</code> (maximum sweeps, default
+20), <code>refine_cap</code> (largest distance in µm a cell may move during refinement,
+default one median radius) and <code>radius_assignment</code> (<code>"deck"</code> or
+<code>"per_candidate"</code>). Refinement runs only for thin slabs (thickness at most twice
+the median radius) of at least 50 cells, and only when the model carries a
+first-shell profile; see
+<a href="../../notes/density-aware-packing/#first-shell-fidelity">First-shell fidelity</a>.</p>
 <p><code>ReplicateGenerator.from_coordinates(path, ...)</code> builds a density-aware
 generator directly from a coordinate CSV; see
 <a href="#density-aware-scaffolds">Density-aware scaffolds</a>.</p>
@@ -3242,17 +3276,39 @@ generator directly from a coordinate CSV; see
 - <code>layout_units</code>: placed units of the layout (<code>centers</code>, <code>outer_radii</code>,
   <code>inner_radii</code>, <code>kinds</code>, <code>n_requested</code>, <code>n_placed</code>, <code>shortfall</code>, <code>anchored</code>);
   None when the model has none
+- <code>fidelity["anneal_budget"]</code>: the maximum number of swaps the annealer was
+  allowed (adaptive strategy). A user-supplied <code>cooling_rate</code> or <code>patience</code> in
+  <code>coloring_params</code> can stop the run earlier, so it is not the number of swaps
+  run.
 - <code>fidelity</code>: diagnostics against the source (<code>size_nll</code>, <code>size_ks_by_type</code>,
   <code>nn_distance_quantiles</code>, <code>mixing_index</code>, <code>organization_rmse</code>,
   <code>interface_fraction</code>, <code>n_components</code>, <code>n_holes</code>, <code>persistence_distance</code>
   per type: H0 Wasserstein-1 of source vs replicate KDE maps); None unless
   <code>diagnostics</code> is on. Evidence, not calibrated intervals.
+- <code>fidelity["first_shell"]</code> (adaptive replicates with diagnostics on):
+  <code>{"factor": 1.5, "replicate": summary, "source": summary, "ratios": {...}, "same_window": bool}</code>.
+  <code>same_window</code> says whether the replicate window has the source's size
+  (None for models saved before this field existed); the ratios are only
+  comparable, and the warning is only raised, when it is true.
+  A summary holds <code>mean_degree</code> (mechanical graph at the factor),
+  <code>overlap_pairs_per_cell</code> (pairs closer than <code>r_i + r_j</code>), <code>median_radius</code> and
+  <code>area_fraction</code>; <code>ratios</code> holds replicate over source for each. A warning is
+  raised when an adaptive replicate's <code>mean_degree</code> ratio is below 0.9. The
+  source's value assumes the replicate window has the source's cell density.
 - <code>separation</code>: nearest-neighbor <code>clearance_quantiles</code>,
   <code>normalized_distance_quantiles</code> and <code>n_nearest_neighbour</code></p>
 <p><code>packing_report</code> (<code>PackingReport.to_dict()</code>) also carries <code>bin_shortfall</code>,
 <code>quota_floor</code>, <code>quota_floor_source</code> (<code>"layout"</code> or <code>"legacy"</code>),
 <code>clearance_quantiles</code>, <code>normalized_distance_quantiles</code> and
-<code>dense_bin_fraction_short</code>.</p>
+<code>dense_bin_fraction_short</code>, <code>radius_assignment</code> (<code>"deck"</code> for adaptive
+layouts, <code>"per_candidate"</code> otherwise), <code>refinement</code> (None, or <code>sweeps</code>,
+<code>energy_before</code>, <code>energy_after</code>, <code>n_moved</code>, <code>mean_displacement</code>,
+<code>max_displacement</code>, <code>accept_rate</code>, <code>s_target</code>, <code>seconds</code>) and <code>first_shell</code>.</p>
+<p><code>layout_organization</code> also records <code>failed</code> (<code>"coverage"</code> or <code>"composition"</code>)
+and <code>best_coverage</code> when no proposal met the criteria and the best-coverage
+fallback was used. Replicate windows much smaller than the source region
+cannot span the source's trend range, so the fallback is likely there. With a
+trend in the model, use a window at least as large as the source region.</p>
 <h2 id="export-functions">Export Functions<a class="headerlink" href="#export-functions" title="Permanent link">&para;</a></h2>
 <h3 id="export-statistics">Export Statistics<a class="headerlink" href="#export-statistics" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">generator</span><span class="o">.</span><span class="n">export_replicate_statistics</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="s2">"output/stats"</span><span class="p">)</span>
@@ -3470,7 +3526,7 @@ or
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../spatial-analysis/">Spatial Analysis Documentation</a></li>
-<li><a href="../core/">Tissue Simulator Core API</a></li>
+<li><a href="../core/">Tissue Generator Core API</a></li>
 <li><a href="../mcp/">MCP Integration Guide</a></li>
 <li>Example scripts in <code>examples/</code> directory</li>
 </ul>
@@ -3526,7 +3582,7 @@ or
       
       
     
-    <a href="https://github.com/emcramer/tissue_simulator" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+    <a href="https://github.com/emcramer/tissue_generator" target="_blank" rel="noopener" title="github.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
     </a>
   
@@ -3545,10 +3601,10 @@ or
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

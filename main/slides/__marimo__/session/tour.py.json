@@ -1,7 +1,7 @@
 {
   "version": "1",
   "metadata": {
-    "marimo_version": "0.25.1",
+    "marimo_version": "0.26.1",
     "script_metadata_hash": null
   },
   "cells": [
@@ -20,12 +20,12 @@
     },
     {
       "id": "MJUe",
-      "code_hash": "1cd943ad0789f24be64df99c81e2c318",
+      "code_hash": "6c9701411c370718612435fda25461d1",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tissue_simulator-an-end-to-end-tour\">tissue_simulator: an end-to-end tour</h1>\n<span class=\"paragraph\">3D simulated biological tissue sections with network-based spatial analysis\nand ABM-initialization workflows.</span>\n<span class=\"paragraph\"><a href=\"https://emcramer.github.io/tissue_simulator/\" rel=\"noopener noreferrer\" target=\"_blank\">Docs</a> \u00b7 <a href=\"https://github.com/emcramer/tissue_simulator\" rel=\"noopener noreferrer\" target=\"_blank\">Source</a> \u00b7 <a href=\"https://github.com/emcramer/tissue_simulator/wiki\" rel=\"noopener noreferrer\" target=\"_blank\">Wiki</a></span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tissue_generator-an-end-to-end-tour\">tissue_generator: an end-to-end tour</h1>\n<span class=\"paragraph\">3D simulated biological tissue sections with network-based spatial analysis\nand ABM-initialization workflows.</span>\n<span class=\"paragraph\"><a href=\"https://emcramer.github.io/tissue_generator/\" rel=\"noopener noreferrer\" target=\"_blank\">Docs</a> \u00b7 <a href=\"https://github.com/emcramer/tissue_generator\" rel=\"noopener noreferrer\" target=\"_blank\">Source</a> \u00b7 <a href=\"https://github.com/emcramer/tissue_generator/wiki\" rel=\"noopener noreferrer\" target=\"_blank\">Wiki</a></span></span>"
           }
         }
       ],
@@ -59,7 +59,7 @@
     },
     {
       "id": "lEQa",
-      "code_hash": "ff2fbdf88eec0abecbe35e3c1c8c7386",
+      "code_hash": "0b4c43134b75b099f74bdc9b220b8872",
       "outputs": [
         {
           "type": "data",
@@ -72,7 +72,7 @@
         {
           "type": "stream",
           "name": "stdout",
-          "text": "tissue_simulator 0.1.18\n",
+          "text": "tissue_generator 0.1.18\n",
           "mimetype": "text/plain"
         }
       ]
@@ -92,7 +92,7 @@
     },
     {
       "id": "Xref",
-      "code_hash": "a5ab1f5f0654d4ebbc4179c4e32c8d15",
+      "code_hash": "d87ac2a3e6bda37c7def9b91babbf36f",
       "outputs": [
         {
           "type": "data",
@@ -164,7 +164,7 @@
     },
     {
       "id": "Kclp",
-      "code_hash": "606f4947d7b3712fdfcf0189e31671d0",
+      "code_hash": "c0517d96825c60cd425e230c617ac6a5",
       "outputs": [
         {
           "type": "data",
@@ -230,7 +230,7 @@
     },
     {
       "id": "iLit",
-      "code_hash": "a8bcc285b75d1ab840e105fab2e40732",
+      "code_hash": "6a86fab9115d8309d48dc708322eb2f6",
       "outputs": [
         {
           "type": "data",
@@ -289,7 +289,7 @@
     },
     {
       "id": "TqIu",
-      "code_hash": "432a0f1d4ec03145dfc56542e088964c",
+      "code_hash": "d6ac1efb22e5d725c1cd67433e48c690",
       "outputs": [
         {
           "type": "data",
@@ -328,7 +328,7 @@
     },
     {
       "id": "DnEU",
-      "code_hash": "a5a213f6f1a8ac45eba0d656d42a4930",
+      "code_hash": "2daaaa303f0fb4c279065790227cb761",
       "outputs": [
         {
           "type": "data",
@@ -387,12 +387,12 @@
     },
     {
       "id": "Pvdt",
-      "code_hash": "0783965fe3f4e7c6ee685cd7fe7a4a33",
+      "code_hash": "482be4fbc5382d3106c5a1adc7ff9ee1",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"where-next\">Where next</h2>\n<ul>\n<li>\ud83d\udcda <strong>Docs site:</strong> <a href=\"https://emcramer.github.io/tissue_simulator/\" rel=\"noopener noreferrer\" target=\"_blank\">https://emcramer.github.io/tissue_simulator/</a></li>\n<li>\ud83d\udee0\ufe0f <strong>Source / issues:</strong> <a href=\"https://github.com/emcramer/tissue_simulator\" rel=\"noopener noreferrer\" target=\"_blank\">https://github.com/emcramer/tissue_simulator</a></li>\n<li>\ud83e\udd16 <strong>MCP guide:</strong> <a href=\"https://emcramer.github.io/tissue_simulator/latest/guides/mcp/\" rel=\"noopener noreferrer\" target=\"_blank\">https://emcramer.github.io/tissue_simulator/latest/guides/mcp/</a></li>\n<li>\ud83d\udcac <strong>Wiki (FAQ / Troubleshooting / Roadmap):</strong> <a href=\"https://github.com/emcramer/tissue_simulator/wiki\" rel=\"noopener noreferrer\" target=\"_blank\">https://github.com/emcramer/tissue_simulator/wiki</a></li>\n</ul>\n<span class=\"paragraph\">Thanks \u2014 bug reports + feature ideas welcome on the issue tracker.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"where-next\">Where next</h2>\n<ul>\n<li>\ud83d\udcda <strong>Docs site:</strong> <a href=\"https://emcramer.github.io/tissue_generator/\" rel=\"noopener noreferrer\" target=\"_blank\">https://emcramer.github.io/tissue_generator/</a></li>\n<li>\ud83d\udee0\ufe0f <strong>Source / issues:</strong> <a href=\"https://github.com/emcramer/tissue_generator\" rel=\"noopener noreferrer\" target=\"_blank\">https://github.com/emcramer/tissue_generator</a></li>\n<li>\ud83e\udd16 <strong>MCP guide:</strong> <a href=\"https://emcramer.github.io/tissue_generator/latest/guides/mcp/\" rel=\"noopener noreferrer\" target=\"_blank\">https://emcramer.github.io/tissue_generator/latest/guides/mcp/</a></li>\n<li>\ud83d\udcac <strong>Wiki (FAQ / Troubleshooting / Roadmap):</strong> <a href=\"https://github.com/emcramer/tissue_generator/wiki\" rel=\"noopener noreferrer\" target=\"_blank\">https://github.com/emcramer/tissue_generator/wiki</a></li>\n</ul>\n<span class=\"paragraph\">Thanks \u2014 bug reports + feature ideas welcome on the issue tracker.</span></span>"
           }
         }
       ],

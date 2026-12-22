@@ -1417,6 +1417,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="[Unreleased]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1465,7 +1482,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1554,7 +1571,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1615,7 +1632,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1715,7 +1732,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_3" class="md-nav__link">
+  <a href="#fixed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1793,7 +1810,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed_4" class="md-nav__link">
+  <a href="#fixed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2049,7 +2066,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_5" class="md-nav__link">
+  <a href="#fixed_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2160,7 +2177,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_6" class="md-nav__link">
+  <a href="#fixed_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2396,6 +2413,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="[Unreleased]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2444,7 +2478,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2533,7 +2567,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2594,7 +2628,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2694,7 +2728,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_3" class="md-nav__link">
+  <a href="#fixed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2772,7 +2806,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed_4" class="md-nav__link">
+  <a href="#fixed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -3028,7 +3062,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_5" class="md-nav__link">
+  <a href="#fixed_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -3139,7 +3173,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_6" class="md-nav__link">
+  <a href="#fixed_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -3370,6 +3404,14 @@
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Concept DOI in the citation metadata.</strong> <code>CITATION.cff</code>, <code>pyproject.toml</code>
+  and the README BibTeX listed <code>10.5281/zenodo.17465675</code>, which is the
+  version DOI of v0.1.0, and the README badge pointed to the v0.2.0 version
+  DOI. All now give the concept DOI <code>10.5281/zenodo.17465674</code>, which resolves
+  to the latest archived release.</li>
+</ul>
 <h2 id="020-2026-12-21"><a href="https://github.com/emcramer/tissue_generator/compare/v0.1.18...v0.2.0">0.2.0</a> - 2026-12-21<a class="headerlink" href="#020-2026-12-21" title="Permanent link">&para;</a></h2>
 <p>The package is renamed <code>tissue_generator</code> (tissueGenerator); the old
 <code>tissue_simulator</code> import still works with a deprecation warning. This release
@@ -3444,7 +3486,7 @@ unchanged by the rename.</p>
   <code>layout.organization</code> records <code>failed</code> (<code>"coverage"</code> or <code>"composition"</code>) and
   <code>best_coverage</code>.</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Adaptive replicates of confluent tissue had about 20% fewer first-shell
   neighbours than the source (mechanical graph, factor 1.5: replicate/source
@@ -3561,7 +3603,7 @@ unchanged by the rename.</p>
   <code>docs/notes/density-aware-packing.md</code>.</li>
 </ul>
 <h2 id="0117-2026-09-13"><a href="https://github.com/emcramer/tissue_simulator/compare/v0.1.16...v0.1.17">0.1.17</a> - 2026-09-13<a class="headerlink" href="#0117-2026-09-13" title="Permanent link">&para;</a></h2>
-<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Replicate scaffolds no longer erase tissue density heterogeneity.</strong> The
   uniform random-sequential-addition scaffold spread cells evenly, so
@@ -3642,7 +3684,7 @@ release-process metadata only.</p>
   <code>release.py check</code> after touching packaging or citation metadata, and never
   bump as a side effect of a feature change.</li>
 </ul>
-<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>License holder.</strong> <code>LICENSE</code> claimed "Copyright (c) 2024 Tissue Simulator
   Contributors", which matched neither the author declared in
@@ -3760,7 +3802,7 @@ release-process metadata only.</p>
   and the colored-replicate workflow (including the geometric-vs-colored
   replicate distinction).</li>
 </ul>
-<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>GraphColorizer.colorize()</code> no longer raises <code>NameError</code> when
   <code>max_iterations=0</code> (the post-loop progress print referenced an undefined
@@ -3809,7 +3851,7 @@ release-process metadata only.</p>
   "PhysiCell Export" category.</li>
 </ul>
 <h2 id="0112-2026-05-29"><a href="https://github.com/emcramer/tissue_simulator/compare/v0.1.11...v0.1.12">0.1.12</a> - 2026-05-29<a class="headerlink" href="#0112-2026-05-29" title="Permanent link">&para;</a></h2>
-<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Deterministic matplotlib color assignment in <code>visualize_*</code> functions.</strong>
   <code>TissueSection.visualize</code>, <code>TissueSlicer.visualize_slice_2d</code> /
@@ -4038,7 +4080,7 @@ release-process metadata only.</p>
   <code>docs/guides/mcp.md</code>. Markdown style now matches the plain convention
   set in <code>CLAUDE.md</code>.</li>
 </ul>
-<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_6">Fixed<a class="headerlink" href="#fixed_6" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The non-runnable return-type pseudo-code block in
   <code>docs/api/power-analysis.md</code> is now fenced as <code>text</code>, not <code>python</code>, so
@@ -4112,7 +4154,7 @@ release-process metadata only.</p>
 <li><strong><code>requirements-dev.txt</code></strong> with pytest, build, twine, and the optional
   <code>mcp</code> extra for contributors.</li>
 </ul>
-<h3 id="fixed_6">Fixed<a class="headerlink" href="#fixed_6" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_7">Fixed<a class="headerlink" href="#fixed_7" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>MANIFEST.in</code></strong> previously referenced <code>GUIDE.md</code> and <code>QUICKSTART.md</code>
   at the repo root, where they never lived; sdists silently shipped

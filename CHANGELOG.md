@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Concept DOI in the citation metadata.** `CITATION.cff`, `pyproject.toml`
-  and the README BibTeX listed `10.5281/zenodo.17465675`, which is the version DOI of
-  v0.1.0, not the concept DOI. They now give the concept DOI `10.5281/zenodo.17465674`,
-  which resolves to the latest archived release.
+  and the README BibTeX listed `10.5281/zenodo.17465675`, which is the
+  version DOI of v0.1.0, and the README badge pointed to the v0.2.0 version
+  DOI. All now give the concept DOI `10.5281/zenodo.17465674`, which resolves
+  to the latest archived release.
 
 ## [0.2.0] - 2026-12-21
 

@@ -5,7 +5,7 @@ A comprehensive Python package for generating 3D simulated biological tissue sec
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-emcramer.github.io%2Ftissue__simulator-blue)](https://emcramer.github.io/tissue_generator/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25508603.svg)](https://doi.org/10.5281/zenodo.25508603)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17465674.svg)](https://doi.org/10.5281/zenodo.17465674)
 
 <!-- get github_id at https://api.github.com/repos/emcramer/tissue_generator}, but need to wait to make the repo public. use to replace doi button above. -->
 <!--[![DOI](https://zenodo.org/badge/{github_id}.svg)](https://zenodo.org/badge/latestdoi/{github_id})-->

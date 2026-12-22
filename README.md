@@ -546,7 +546,7 @@ BibTeX from [CITATION.cff](CITATION.cff). BibTeX:
                generator with network-based spatial analysis},
   year      = {2026},
   version   = {0.2.0},
-  doi       = {10.5281/zenodo.17465675},
+  doi       = {10.5281/zenodo.17465674},
   url       = {https://github.com/emcramer/tissue_generator}
 }
 ```

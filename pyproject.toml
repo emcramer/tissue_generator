@@ -72,7 +72,7 @@ Documentation = "https://emcramer.github.io/tissue_generator/"
 Source = "https://github.com/emcramer/tissue_generator"
 Issues = "https://github.com/emcramer/tissue_generator/issues"
 Changelog = "https://github.com/emcramer/tissue_generator/blob/main/CHANGELOG.md"
-DOI = "https://doi.org/10.5281/zenodo.17465675"
+DOI = "https://doi.org/10.5281/zenodo.17465674"
 
 [project.scripts]
 tissue-generator = "tissue_generator.gui:main"

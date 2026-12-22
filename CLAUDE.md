@@ -308,7 +308,7 @@ Rules for anyone (human or agent) working in this repo:
   Full procedure in `docs/notes/releasing.md`.
 - Do not bump the version as a side effect of a feature change. Version bumps
   are their own commit, and only when the user asks for a release.
-- The concept DOI in `CITATION.cff` (`10.5281/zenodo.17465675`) resolves to the
+- The concept DOI in `CITATION.cff` (`10.5281/zenodo.17465674`) resolves to the
   latest release and never changes per release. Leave it alone.
 
 ## Special Considerations

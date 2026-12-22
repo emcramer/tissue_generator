@@ -62,7 +62,7 @@ version strings, packaging metadata, or citation metadata.
    *pre-merge branch commits*; tagging the merge commit on `main` is the
    intended convention going forward.
 7. **Check Zenodo** minted a version DOI for the new tag. The *concept* DOI in
-   `CITATION.cff` (`10.5281/zenodo.17465675`) always resolves to the latest
+   `CITATION.cff` (`10.5281/zenodo.17465674`) always resolves to the latest
    release and does **not** change per release — leave it alone.
 
 ## Not on PyPI

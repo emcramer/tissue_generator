@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+The package is renamed `tissue_generator` (tissueGenerator); the old
+`tissue_simulator` import still works with a deprecation warning. This release
+also ships the first-shell fidelity work described below. Replicates are
+unchanged by the rename.
+
 ### Renamed
 
 - **The package is now `tissue_generator` (tissueGenerator).** It generates

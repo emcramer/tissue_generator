@@ -839,6 +839,7 @@ release-process metadata only.
   integration via Model Context Protocol.
 - Examples, tests, MIT license, and documentation.
 
+[0.2.0]: https://github.com/emcramer/tissue_generator/compare/v0.1.18...v0.2.0
 [0.1.18]: https://github.com/emcramer/tissue_simulator/compare/v0.1.17...v0.1.18
 [0.1.17]: https://github.com/emcramer/tissue_simulator/compare/v0.1.16...v0.1.17
 [0.1.16]: https://github.com/emcramer/tissue_simulator/compare/v0.1.15...v0.1.16
